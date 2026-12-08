@@ -1,6 +1,7 @@
 PUBLIC LIBRARY VALUE AND RETURN ON INVESTMENT (ROI) CALCULATOR
 Instructions for use, customization, and website upload
-Created by Giovanni Tairov with the help of AI.
+Version 1.1 (December 7, 2026)
+Created by Giovanni Tairov with Claude, an AI model by Anthropic.
 ======================================================================
 
 CONTENTS
@@ -554,9 +555,13 @@ I want to start over.
 15. CREDITS AND AI DISCLOSURE
 ----------------------------------------------------------------------
 
-  This calculator was created by Giovanni Tairov with the help of AI.
-  The same statement appears at the bottom of every
-  page, including patron pages made for library websites.
+  Library Value and ROI Calculator, version 1.1 (December 7, 2026).
+  Created by Giovanni Tairov with Claude, an AI model by Anthropic.
+  The same statement appears at the bottom of every page, including
+  patron pages made for library websites, with this reference:
+
+    Anthropic. (2026). Claude (Claude Opus 5.5) [Large language
+    model]. https://claude.ai
 
   When a library enters its name, the footer also says that the
   service values and figures were provided by that library. Each

@@ -250,7 +250,8 @@ details.adv .inner{padding:0 18px 16px}
 
 <footer class="site-footer" id="siteFooter">
   <div class="wrap">
-    <p>This calculator was created by Giovanni Tairov with the help of AI.</p>
+    <p>Library Value and ROI Calculator, version 1.1 (December 7, 2026). Created by Giovanni Tairov with Claude, an AI model by Anthropic.</p>
+    <p class="small">AI credit (APA): Anthropic. (2026). <em>Claude</em> (Claude Opus 5.5) [Large language model]. <a href="https://claude.ai">https://claude.ai</a></p>
     <p id="footerValues" hidden></p>
     <p class="small">The patron calculator is based on the concept of the <a href="https://www.maine.gov/msl/services/calculator.htm">Library Use Value Calculator</a>, first created as a spreadsheet by the Massachusetts Library Association and later adapted for the web by Chelmsford Public Library and the Maine State Library.</p>
   </div>
@@ -991,7 +992,8 @@ function renderPatron() {
     h += '<div class="notice info no-print"><strong>Preview of your patron page.</strong> This is what residents will see on your website. Anything typed here is only for testing and is not saved. ' +
       'Your library staff tool stays private and is never part of the patron page.' +
       '<div class="btn-row" style="margin-top:10px"><button class="btn secondary small" data-go="customize">Change what appears</button>' +
-      '<button class="btn small" data-go="share" data-scroll="publishCard">How to publish this page</button></div></div>';
+      '<button class="btn small" data-go="share" data-scroll="publishCard">How to publish this page</button></div>' +
+      '<p class="small" style="margin:10px 0 0"><a href="?mode=patron" target="_blank" rel="noopener">Open the patron page by itself</a> (new tab). It shows the values saved in this file. Changes you have not saved yet appear only in this preview.</p></div>';
   }
   h += '<div class="card"><h2>What is your library worth to you?</h2><p class="lead">' + esc(c.settings.patronIntro) + '</p></div>';
   c.categories.forEach(function (cat) {
@@ -1119,7 +1121,8 @@ function renderShare() {
     '<div class="includes small"><strong>What the patron page contains:</strong> your library name, parish, logo, colors, introduction, and the services and values you chose. ' +
     'It also contains three numbers for its cost comparison line: population, households, and operating expenditures. ' +
     'It does <strong>not</strong> contain your annual usage numbers or any other profile details.</div>' +
-    '<div class="btn-row"><button class="btn" data-act="dl-patron">Download patron page</button><button class="btn secondary" data-go="patron">Preview it first</button></div></div>';
+    '<div class="btn-row"><button class="btn" data-act="dl-patron">Download patron page</button><button class="btn secondary" data-go="patron">Preview it first</button></div>' +
+    '<p class="small muted" style="margin:10px 0 0"><a href="?mode=patron" target="_blank" rel="noopener">Open the patron page by itself</a> (new tab). It shows the values saved in this file, not changes you have not saved yet.</p></div>';
 
   h += '<div class="card"><h3>Reports and images</h3><div class="btn-row"><button class="btn" data-act="print-results">Print results or save as PDF</button><button class="btn secondary" data-act="export-csv">Download data for Excel (CSV)</button>' +
     '<button class="btn secondary" data-go="results">Images for slides and social media</button></div></div>';
