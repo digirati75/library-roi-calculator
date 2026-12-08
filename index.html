@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Value and ROI Calculator</title>
+<script id="embedded-config" type="application/json">{}</script>
+<style>
+:root{
+  --accent:#1d4e89;
+  --accent-ink:#ffffff;
+  --bg:#f4f6f9;
+  --surface:#ffffff;
+  --ink:#1c2430;
+  --muted:#556170;
+  --line:#d9dee5;
+  --soft:#eef2f7;
+  --danger:#a4262c;
+  --radius:10px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px 12px;z-index:50;border-radius:6px}
+a{color:var(--accent)}
+
+/* Header */
+.site-header{background:var(--accent);color:var(--accent-ink);padding:22px 16px}
+.brand{display:flex;gap:18px;align-items:center}
+.brand img{max-height:70px;max-width:170px;background:#fff;border-radius:6px;padding:5px}
+.eyebrow{margin:0;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:600}
+h1{margin:2px 0 2px;font-size:1.65rem;line-height:1.2}
+.brand .sub{margin:0;opacity:.92}
+
+/* Tabs */
+.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 8px}
+.tab{appearance:none;border:0;background:none;padding:14px 14px 11px;font:inherit;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .step{display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:50%;background:var(--soft);font-size:.8rem;margin-right:6px}
+.tab[aria-selected="true"] .step{background:var(--accent);color:var(--accent-ink)}
+
+main{padding:24px 16px 8px}
+.panel{display:none}
+.panel.active{display:block}
+
+/* Cards and type */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:20px}
+h2{font-size:1.4rem;margin:0 0 6px;line-height:1.25}
+h3{font-size:1.1rem;margin:0 0 10px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:860px}
+.small{font-size:.86rem}
+.muted{color:var(--muted)}
+.notice{background:#fff8e1;border:1px solid #edd27f;padding:10px 14px;border-radius:8px;margin:0 0 16px}
+.notice.info{background:#eaf2fb;border-color:#b8d0ec}
+ol.steps{margin:0;padding-left:1.3em}
+ol.steps li{margin:4px 0}
+
+/* Forms */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 20px}
+.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.field .help{display:block;font-size:.8rem;color:var(--muted);margin-top:3px}
+.field .adorn{position:relative}
+.field .adorn span{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.9rem;pointer-events:none}
+.field .adorn .pre{left:10px}
+.field .adorn .post{right:10px}
+.field .adorn input.has-pre{padding-left:22px}
+.field .adorn input.has-post{padding-right:26px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid #b7c0cc;border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input[type=color]{width:56px;height:38px;padding:2px;border:1px solid #b7c0cc;border-radius:6px;background:#fff}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #7aa7e0;outline-offset:1px}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{margin-top:3px;flex:none}
+
+/* Buttons */
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;font-size:.95rem;padding:9px 16px;border-radius:6px;cursor:pointer;line-height:1.2}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:#fff;color:var(--accent)}
+.btn.danger{background:#fff;color:var(--danger);border-color:var(--danger)}
+.btn.small{padding:5px 10px;font-size:.86rem}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.icon-btn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:5px;width:30px;height:30px;cursor:pointer;font-size:.9rem;line-height:1;color:var(--ink)}
+.icon-btn:hover{background:var(--soft)}
+.icon-btn.del{color:var(--danger)}
+.link-btn{appearance:none;border:0;background:none;color:var(--accent);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl thead th{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--soft);font-weight:700}
+.tbl tfoot td{font-weight:700;border-bottom:0}
+.tbl .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl .unit{display:block;font-size:.8rem;color:var(--muted)}
+.tbl input.qty{max-width:150px;text-align:right;margin-left:auto;display:block}
+.tbl.edit td{padding:6px 6px}
+.tbl.edit input[type=text]{padding:6px 8px;font-size:.9rem}
+.tbl.edit .w-name{min-width:220px}
+.tbl.edit .w-unit{min-width:120px}
+.tbl.edit .w-val{min-width:90px;max-width:110px}
+.tbl.edit .w-basis{min-width:240px}
+.nowrap{white-space:nowrap}
+tr.off td{opacity:.55}
+
+details.cat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+details.cat>summary{cursor:pointer;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;list-style:none}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary::before{content:"\25B8";color:var(--muted);margin-right:6px;transition:transform .15s}
+details.cat[open]>summary::before{transform:rotate(90deg)}
+details.cat>summary .t{flex:1}
+details.cat>summary .sub{font-variant-numeric:tabular-nums;color:var(--accent)}
+details.cat .inner{padding:0 18px 16px}
+
+/* Results */
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:stretch}
+.hero .big{background:var(--accent);color:var(--accent-ink);border-radius:var(--radius);padding:22px 24px}
+.hero .big .v{font-size:2.4rem;font-weight:800;line-height:1.05}
+.hero .big .l{opacity:.92;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:12px 16px}
+.stat .v{font-size:1.55rem;font-weight:800;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat .l{font-size:.86rem;color:var(--muted);margin-top:3px}
+.story p{margin:0 0 12px;max-width:900px}
+.points li{margin:4px 0}
+.chart-grid{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:28px;align-items:start}
+.donut{width:100%;max-width:240px;display:block;margin:0 auto 12px}
+.legend{list-style:none;margin:0;padding:0;font-size:.88rem}
+.legend li{display:flex;gap:8px;align-items:center;margin:4px 0}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block}
+.legend .amt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:minmax(120px,230px) 1fr minmax(80px,auto);gap:10px;align-items:center;margin:7px 0;font-size:.9rem}
+.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:7px}
+.bar-row .amt{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Patron */
+.each-m{display:none}
+@media (max-width:560px){.col-each{display:none}.each-m{display:inline}}
+input[aria-invalid="true"]{border-color:var(--danger);background:#fff5f5}
+.field .err{display:none;color:var(--danger);font-size:.8rem;margin-top:3px}
+.field.has-bad .err{display:block}
+.site-footer{border-top:1px solid var(--line);padding:18px 16px 110px;color:var(--muted);font-size:.86rem;text-align:center}
+.site-footer p{margin:0 0 4px}
+.patron-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:14px}
+
+/* Bottom total bar */
+.totalbar{position:fixed;left:0;right:0;bottom:0;background:#15212f;color:#fff;padding:10px 16px;z-index:30;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+.totalbar .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.totalbar .totals{display:flex;flex-wrap:wrap;gap:4px 30px;align-items:baseline}
+.savebox{display:flex;align-items:center;gap:12px;margin-left:auto}
+.save-note{font-size:.84rem;opacity:.85;max-width:330px;line-height:1.3;text-align:right}
+.save-note.dirty::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f5b041;margin-right:6px;vertical-align:middle}
+.save-btn{background:#fff;color:#15212f;border-color:#fff;white-space:nowrap}
+.save-btn:hover{filter:none;background:#e8eef6}
+.steps-big{margin:0 0 12px;padding-left:1.4em}
+.steps-big li{margin:7px 0}
+.includes{background:var(--soft);border-radius:8px;padding:10px 14px;margin:12px 0}
+details.adv>summary{cursor:pointer;font-weight:700;padding:14px 18px;list-style:none}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::before{content:"\25B8";color:var(--muted);margin-right:8px;display:inline-block;transition:transform .15s}
+details.adv[open]>summary::before{transform:rotate(90deg)}
+details.adv .inner{padding:0 18px 16px}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.img-grid .btn{text-align:left;width:100%}
+.img-grid .btn small{display:block;font-weight:400;opacity:.8;margin-top:3px}
+.totalbar .lbl{opacity:.8;font-size:.86rem;margin-right:6px}
+.totalbar b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.totalbar .hint{opacity:.75;font-size:.85rem}
+
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(20px);background:#15212f;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:all .2s;z-index:40;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.patron-only .tabs,.patron-only .staff-only{display:none!important}
+
+@media (max-width:700px){
+  h1{font-size:1.35rem}
+  .chart-grid{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:1fr minmax(70px,auto)}
+  .bar-row .bar{grid-column:1 / -1;order:3}
+  .hero .big .v{font-size:2rem}
+  .card{padding:16px}
+  details.cat .inner{padding:0 10px 12px}
+  .save-note{display:none}
+  .totalbar .wrap{flex-wrap:nowrap;gap:12px}
+  .totalbar .totals{gap:4px 18px;flex-wrap:nowrap}
+  .totalbar .lbl{display:block;font-size:.72rem;margin:0}
+  .totalbar b{font-size:1.1rem}
+  .totalbar .hint{display:none}
+  body:not(.patron-only) .totalbar .totals > span:nth-child(n+2){display:none}
+  .save-btn{padding:8px 12px;font-size:.88rem}
+  input[type=text],input[type=number],select,textarea{font-size:16px}
+  .tbl th,.tbl td{padding:7px 5px}
+  .tbl thead th{font-size:.68rem;letter-spacing:0}
+  .tbl input.qty{max-width:74px;padding:7px 6px}
+}
+
+@media print{
+  body{background:#fff;font-size:12pt}
+  .tabs,.totalbar,.toast,.skip,.no-print{display:none!important}
+  main{padding:0}
+  .site-footer{padding:12px 0 0}
+  .card,details.cat,.stat{break-inside:avoid;border-color:#bbb}
+  .site-header,.hero .big,.stat,.bar>span,.legend i,.donut circle{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.print-results .panel,body.print-patron .panel{display:none!important}
+  body.print-results #tab-results,body.print-patron #tab-patron{display:block!important}
+  input[type=text]{border:0;padding:0;text-align:right}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap brand">
+    <img id="brandLogo" alt="" hidden>
+    <div>
+      <p class="eyebrow" id="brandEyebrow">Library staff tool: value and return on investment</p>
+      <h1 id="brandTitle">Library Value Calculator</h1>
+      <p class="sub" id="brandSub"></p>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Calculator sections">
+  <div class="wrap" role="tablist" id="tablist">
+    <button class="tab" role="tab" id="t-profile" aria-controls="tab-profile" data-tab="profile"><span class="step">1</span>Library profile</button>
+    <button class="tab" role="tab" id="t-usage" aria-controls="tab-usage" data-tab="usage"><span class="step">2</span>Annual usage</button>
+    <button class="tab" role="tab" id="t-results" aria-controls="tab-results" data-tab="results"><span class="step">3</span>Results and story</button>
+    <button class="tab" role="tab" id="t-patron" aria-controls="tab-patron" data-tab="patron">Preview patron page</button>
+    <button class="tab" role="tab" id="t-customize" aria-controls="tab-customize" data-tab="customize">Customize values</button>
+    <button class="tab" role="tab" id="t-share" aria-controls="tab-share" data-tab="share">Save and share</button>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+  <section class="panel" id="tab-profile" role="tabpanel" aria-labelledby="t-profile"></section>
+  <section class="panel" id="tab-usage" role="tabpanel" aria-labelledby="t-usage"></section>
+  <section class="panel" id="tab-results" role="tabpanel" aria-labelledby="t-results"></section>
+  <section class="panel" id="tab-patron" role="tabpanel" aria-labelledby="t-patron"></section>
+  <section class="panel" id="tab-customize" role="tabpanel" aria-labelledby="t-customize"></section>
+  <section class="panel" id="tab-share" role="tabpanel" aria-labelledby="t-share"></section>
+</main>
+
+<footer class="site-footer" id="siteFooter">
+  <div class="wrap">
+    <p>This calculator was created by Giovanni Tairov with the help of AI.</p>
+    <p id="footerValues" hidden></p>
+    <p class="small">The patron calculator is based on the concept of the <a href="https://www.maine.gov/msl/services/calculator.htm">Library Use Value Calculator</a>, first created as a spreadsheet by the Massachusetts Library Association and later adapted for the web by Chelmsford Public Library and the Maine State Library.</p>
+  </div>
+</footer>
+
+<div class="totalbar" id="totalbar">
+  <div class="wrap">
+    <div class="totals" id="totalbarInner" aria-live="polite"></div>
+    <div class="savebox staff-only">
+      <span class="save-note" id="saveNote"></span>
+      <button class="btn save-btn" type="button" data-act="dl-staff">Save my calculator</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="logoFile" accept="image/*" hidden>
+
+<script>
+(function () {
+'use strict';
+
+/* Capture an untouched copy of this page before anything changes it.
+   "Download customized calculator" rebuilds the file from this copy. */
+var PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+var STORE_KEY = 'libraryRoiCalculator.v1';
+var SRC_MSL = 'Maine State Library, Explanation and Values for Library Use Value Calculator (updated Nov. 2019)';
+var SRC_PH = 'Placeholder estimate, not verified. Replace with a local value.';
+var SRC_VOL = 'Independent Sector and Do Good Institute, Louisiana value of a volunteer hour for 2025 (preliminary), released April 2026';
+
+/* ---------------------------------------------------------------
+   DEFAULT CATEGORIES AND SERVICES
+   kind: circulation | digital | programs | technology | other
+   Values are starting points only. Every library should set its own
+   on the Customize values tab.
+   --------------------------------------------------------------- */
+var DEF_CATEGORIES = [
+  { id: 'print',     name: 'Physical materials borrowed',        kind: 'circulation' },
+  { id: 'digital',   name: 'Digital collections',                kind: 'digital' },
+  { id: 'things',    name: 'Library of Things',                  kind: 'circulation' },
+  { id: 'info',      name: 'Information and research',           kind: 'other' },
+  { id: 'tech',      name: 'Technology access',                  kind: 'technology' },
+  { id: 'programs',  name: 'Programs and events',                kind: 'programs' },
+  { id: 'community', name: 'Community and workforce services',   kind: 'other' },
+  { id: 'outreach',  name: 'Outreach',                           kind: 'other' }
+];
+
+/* [category, id, name, unit, value per unit, basis, show in patron calculator] */
+var DEF_SERVICES = [
+  ['print', 'adult_hc', 'Adult books (hardcover)', 'item borrowed', 22, SRC_MSL, 1],
+  ['print', 'adult_pb', 'Paperback books', 'item borrowed', 12, SRC_MSL, 1],
+  ['print', 'ya', 'Young adult books', 'item borrowed', 15, SRC_PH, 1],
+  ['print', 'child', "Children's books", 'item borrowed', 8, SRC_MSL, 1],
+  ['print', 'large_print', 'Large print books', 'item borrowed', 25, SRC_PH, 1],
+  ['print', 'audio_cd', 'Audiobooks on CD', 'item borrowed', 27, SRC_MSL, 1],
+  ['print', 'magazine', 'Magazines', 'issue borrowed', 5, SRC_MSL, 1],
+  ['print', 'dvd', 'Movies (DVD and Blu-ray)', 'item borrowed', 18, SRC_MSL, 1],
+  ['print', 'music_cd', 'Music CDs', 'item borrowed', 10, SRC_PH, 1],
+  ['print', 'video_game', 'Video games', 'item borrowed', 40, SRC_PH, 1],
+  ['print', 'ill', 'Interlibrary loan items received', 'item', 25, SRC_MSL, 1],
+
+  ['digital', 'ebook', 'eBooks', 'checkout', 10, SRC_MSL, 1],
+  ['digital', 'eaudio', 'eAudiobooks', 'checkout', 10, SRC_MSL, 1],
+  ['digital', 'emag', 'Digital magazines and newspapers', 'issue', 5, SRC_PH, 1],
+  ['digital', 'stream_video', 'Streaming movies and TV', 'title streamed', 4, SRC_PH, 1],
+  ['digital', 'stream_music', 'Streaming music', 'album streamed', 1, SRC_PH, 1],
+  ['digital', 'ecomics', 'Digital comics and graphic novels', 'checkout', 5, SRC_PH, 1],
+
+  ['things', 'hotspot', 'Wi-Fi hotspots', 'loan', 40, SRC_PH, 1],
+  ['things', 'laptop', 'Laptops and tablets', 'loan', 25, SRC_PH, 1],
+  ['things', 'passes', 'Museum and state park passes', 'loan', 25, SRC_PH, 1],
+  ['things', 'tools', 'Tools, kits, and equipment', 'loan', 15, SRC_PH, 1],
+  ['things', 'instruments', 'Musical instruments', 'loan', 30, SRC_PH, 1],
+  ['things', 'seeds', 'Seed library', 'packet', 3, SRC_PH, 1],
+
+  ['info', 'reference', 'Reference questions answered', 'question', 15, SRC_PH, 1],
+  ['info', 'research_appt', 'Research appointments (book a librarian)', 'session', 50, SRC_PH, 1],
+  ['info', 'database', 'Database full-text retrievals', 'article or record', 5, SRC_PH, 1],
+  ['info', 'genealogy', 'Genealogy and local history research', 'session', 10, SRC_PH, 1],
+  ['info', 'inlib_books', 'Books used in the library', 'item', 10, SRC_PH, 1],
+  ['info', 'inlib_mags', 'Magazines read in the library', 'issue', 5, SRC_PH, 1],
+  ['info', 'newspaper', 'Newspapers read in the library', 'issue', 2, SRC_PH, 1],
+
+  ['tech', 'computer', 'Public computer use', 'hour', 10, SRC_MSL, 1],
+  ['tech', 'wifi', 'Wi-Fi sessions', 'session', 5, SRC_PH, 1],
+  ['tech', 'print_pages', 'Printing and copying', 'page', 0.25, SRC_PH, 1],
+  ['tech', 'fax', 'Fax pages sent', 'page', 2, SRC_PH, 1],
+  ['tech', 'scan', 'Scans', 'scan', 1, SRC_PH, 1],
+  ['tech', 'tech_help', 'One-on-one technology help', 'session', 40, SRC_PH, 1],
+  ['tech', 'maker', 'Makerspace and 3D printing', 'session', 20, SRC_PH, 1],
+  ['tech', 'elearning', 'Online courses and language learning', 'course or lesson', 15, SRC_PH, 1],
+  ['tech', 'tutoring', 'Online homework help and tutoring', 'session', 25, SRC_PH, 1],
+
+  ['programs', 'prog_child', "Children's programs and storytimes", 'attendee', 8, SRC_PH, 1],
+  ['programs', 'prog_teen', 'Teen programs', 'attendee', 10, SRC_PH, 1],
+  ['programs', 'prog_adult', 'Adult programs', 'attendee', 15, SRC_PH, 1],
+  ['programs', 'classes', 'Computer and job skills classes', 'attendee', 30, SRC_PH, 1],
+  ['programs', 'summer', 'Summer reading program', 'participant', 25, SRC_PH, 1],
+  ['programs', 'cultural', 'Author talks, performances, and cultural events', 'attendee', 15, SRC_PH, 1],
+  ['programs', 'virtual', 'Virtual and recorded program views', 'view', 5, SRC_PH, 1],
+  ['programs', 'exhibits', 'Exhibit visitors', 'visitor', 3, SRC_PH, 0],
+
+  ['community', 'meeting', 'Meeting room use', 'hour', 25, SRC_MSL, 1],
+  ['community', 'study', 'Study room use', 'hour', 10, SRC_PH, 1],
+  ['community', 'job_help', 'Job search and resume help', 'session', 50, SRC_PH, 1],
+  ['community', 'tax_help', 'Tax preparation assistance', 'return', 150, SRC_PH, 1],
+  ['community', 'notary', 'Notary services', 'document', 10, SRC_PH, 1],
+  ['community', 'proctor', 'Exam proctoring', 'exam', 30, SRC_PH, 1],
+  ['community', 'literacy', 'Adult literacy and ESL tutoring', 'hour', 40, SRC_PH, 1],
+  ['community', 'hiset', 'HiSET and GED preparation', 'hour', 25, SRC_PH, 1],
+
+  ['outreach', 'homebound', 'Homebound delivery', 'delivery', 20, SRC_PH, 1],
+  ['outreach', 'bookmobile', 'Bookmobile and pop-up library visits', 'visitor', 10, SRC_PH, 1],
+  ['outreach', 'school', 'School and class visits', 'student reached', 5, SRC_PH, 0],
+  ['outreach', 'outreach_events', 'Community outreach events', 'person reached', 5, SRC_PH, 0]
+];
+
+var KINDS = [
+  ['circulation', 'Items borrowed (physical)'],
+  ['digital', 'Digital checkouts'],
+  ['programs', 'Program attendance'],
+  ['technology', 'Technology use'],
+  ['other', 'Other services']
+];
+
+/* Profile fields. target: library or profile. type: text | num | money | pct */
+var PROFILE_GROUPS = [
+  { title: 'Library and service area', fields: [
+    { k: 'name', t: 'library', type: 'text', label: 'Library name', ph: 'Example Parish Library' },
+    { k: 'parish', t: 'library', type: 'text', label: 'Parish, county, or service area', ph: 'Example Parish' },
+    { k: 'state', t: 'library', type: 'text', label: 'State', ph: 'Louisiana' },
+    { k: 'fiscalYear', t: 'library', type: 'text', label: 'Year reported', ph: 'FY 2026', help: 'Use the same 12-month period for every number you enter.' },
+    { k: 'preparedBy', t: 'library', type: 'text', label: 'Prepared by', ph: 'Name and title' },
+    { k: 'website', t: 'library', type: 'text', label: 'Library website', ph: 'https://' }
+  ]},
+  { title: 'Community', note: 'Optional. These numbers add context to the story. U.S. Census Bureau QuickFacts and your annual public library statistics report are good sources. Leave blank anything you do not have.', fields: [
+    { k: 'population', type: 'num', label: 'Service area population', help: 'Legal service area population from your annual statistics report.' },
+    { k: 'households', type: 'num', label: 'Households' },
+    { k: 'children', type: 'num', label: 'Residents under 18' },
+    { k: 'medianIncome', type: 'money', label: 'Median household income' },
+    { k: 'povertyRate', type: 'pct', label: 'Residents below poverty level' },
+    { k: 'noInternetPct', type: 'pct', label: 'Households without home internet', help: 'QuickFacts reports households WITH broadband. Subtract that percent from 100.' }
+  ]},
+  { title: 'Library operations', note: 'Optional, but each one unlocks more statistics and story.', fields: [
+    { k: 'registeredBorrowers', type: 'num', label: 'Registered cardholders' },
+    { k: 'activeCardholders', type: 'num', label: 'Active cardholders', help: 'Cardholders who used their card this year, if your system reports it.' },
+    { k: 'newCards', type: 'num', label: 'New cards issued this year' },
+    { k: 'annualVisits', type: 'num', label: 'Library visits (door count)' },
+    { k: 'websiteVisits', type: 'num', label: 'Website visits' },
+    { k: 'branches', type: 'num', label: 'Locations', help: 'Branches plus bookmobiles.' },
+    { k: 'annualHoursOpen', type: 'num', label: 'Public service hours per year', help: 'Total for all locations.' },
+    { k: 'fteStaff', type: 'num', label: 'Staff (FTE)' },
+    { k: 'collectionSize', type: 'num', label: 'Items in the collection' },
+    { k: 'programsOffered', type: 'num', label: 'Programs offered' },
+    { k: 'volunteerHours', type: 'num', label: 'Volunteer hours', help: 'Valued at the hourly rate set on the Customize values tab.' }
+  ]},
+  { title: 'Finances', note: 'Operating expenditures are required to calculate return on investment.', fields: [
+    { k: 'operatingExpenditures', type: 'money', label: 'Total operating expenditures', help: 'Required for ROI. This is the investment side of the calculation.' },
+    { k: 'localRevenue', type: 'money', label: 'Local tax and local government revenue', help: 'Optional. Lets you report the return on each local tax dollar.' },
+    { k: 'stateFederalRevenue', type: 'money', label: 'State and federal revenue', help: 'Optional. Includes state aid and federal grants.' },
+    { k: 'otherRevenue', type: 'money', label: 'Grants, gifts, fees, and other revenue', help: 'Optional.' }
+  ]}
+];
+
+var PALETTE = ['#1d4e89', '#d9822b', '#2e8b57', '#8e44ad', '#c0392b', '#16a085', '#b8860b', '#5d6d7e', '#e84393', '#2c3e50', '#6c5ce7', '#00838f'];
+
+/* ---------------- Helpers ---------------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function num(v) {
+  if (v === null || v === undefined) return NaN;
+  if (typeof v === 'number') return v;
+  var s = String(v).replace(/[$,%\s]/g, '');
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+/* Non-negative number or 0. Blank, text, and negative entries count as 0. */
+function n0(v) { var x = num(v); return isFinite(x) && x > 0 ? x : 0; }
+/* True when something was typed but it is not a usable number. */
+function badVal(v) {
+  var t = String(v == null ? '' : v).trim();
+  if (!t) return false;
+  var x = num(t);
+  return !isFinite(x) || x < 0;
+}
+function inv(v) { return badVal(v) ? ' aria-invalid="true"' : ''; }
+function pl(n, one, many) { return int(n) + ' ' + (Math.round(n) === 1 ? one : many); }
+function pos(x) { return isFinite(x) && x > 0; }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function newId() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+var F0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+var F2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+var FI = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+var F1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+function money(x) { return Math.abs(x) < 100 ? F2.format(x) : F0.format(x); }
+function money2(x) { return F2.format(x); }
+function int(x) { return FI.format(Math.round(x)); }
+function dec1(x) { return F1.format(x); }
+function pct(x) { return F1.format(x * 100) + '%'; }
+function listJoin(a) {
+  if (a.length <= 1) return a.join('');
+  if (a.length === 2) return a[0] + ' and ' + a[1];
+  return a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
+}
+function slug(s) {
+  return (String(s || 'library').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'library');
+}
+
+/* ---------------- Configuration ---------------- */
+function defaultConfig() {
+  return {
+    version: 1,
+    stamp: 'default',
+    library: { name: '', parish: '', state: 'Louisiana', fiscalYear: '', preparedBy: '', website: '', logo: '', accent: '#1d4e89' },
+    profile: {},
+    settings: {
+      volunteerRate: 30.12,
+      volunteerSource: SRC_VOL,
+      includeVolunteers: false,
+      patronOnly: false,
+      patronIntro: 'How much would you pay out of pocket for the library services you use? Enter how many times a month you or your family use each service. The calculator estimates what you would pay to buy or rent the same things yourself.',
+      disclaimer: 'These figures estimate what residents would have paid on the open market for the services they received from the library. They are not an audited economic impact study. The value assigned to each service was set by the library and is listed in the detail table.'
+    },
+    categories: clone(DEF_CATEGORIES),
+    services: DEF_SERVICES.map(function (r) {
+      return { id: r[1], cat: r[0], name: r[2], unit: r[3], value: r[4], basis: r[5], patron: !!r[6], enabled: true, qty: '' };
+    })
+  };
+}
+
+function normalize(cfg) {
+  var d = defaultConfig();
+  if (!cfg || typeof cfg !== 'object') return d;
+  cfg = clone(cfg);
+  var out = {
+    version: 1,
+    stamp: cfg.stamp || d.stamp,
+    library: Object.assign({}, d.library, cfg.library || {}),
+    profile: Object.assign({}, cfg.profile || {}),
+    settings: Object.assign({}, d.settings, cfg.settings || {}),
+    categories: Array.isArray(cfg.categories) && cfg.categories.length ? cfg.categories : d.categories,
+    services: Array.isArray(cfg.services) ? cfg.services : d.services
+  };
+  out.categories = out.categories.map(function (c) {
+    return { id: String(c.id || newId()), name: String(c.name || 'Category'), kind: c.kind || 'other' };
+  });
+  out.services = out.services.map(function (s) {
+    return {
+      id: String(s.id || newId()), cat: String(s.cat || out.categories[0].id), name: String(s.name || 'Service'),
+      unit: String(s.unit || 'use'), value: s.value == null ? 0 : s.value, basis: String(s.basis || ''),
+      patron: s.patron !== false, enabled: s.enabled !== false, qty: s.qty == null ? '' : s.qty
+    };
+  });
+  return out;
+}
+
+function readEmbedded() {
+  try {
+    var t = $('embedded-config').textContent.trim();
+    if (!t || t === '{}') return null;
+    var o = JSON.parse(t);
+    if (o && Array.isArray(o.services)) return o;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+
+var embedded = readEmbedded();
+var embeddedStamp = embedded ? (embedded.stamp || 'embedded') : 'default';
+var params;
+try { params = new URLSearchParams(window.location.search); } catch (e) { params = { get: function () { return null; } }; }
+
+var state = {
+  config: normalize(embedded),
+  patronQty: {},
+  tab: 'profile',
+  storageOk: null,
+  lastSaved: null,
+  fileDirty: false,
+  fileSavedAt: null,
+  closed: {}
+};
+
+var forced = params.get('mode');
+var patronMode = forced === 'patron' || (state.config.settings.patronOnly && forced !== 'staff');
+
+/* Each copy of the calculator saves under its own key, so working in one
+   copy never overwrites saved work in another copy on the same computer. */
+var storeKey = STORE_KEY + ':' + embeddedStamp;
+
+if (!patronMode) {
+  try {
+    var raw = window.localStorage.getItem(storeKey);
+    if (!raw) {
+      var legacy = window.localStorage.getItem(STORE_KEY);
+      if (legacy && (JSON.parse(legacy) || {}).stamp === embeddedStamp) raw = legacy;
+    }
+    if (raw) {
+      var saved = JSON.parse(raw);
+      if (saved && saved.stamp === embeddedStamp && saved.config) {
+        state.config = normalize(saved.config);
+        state.lastSaved = saved.savedAt ? new Date(saved.savedAt) : null;
+        state.fileDirty = !!saved.fileDirty;
+        state.fileSavedAt = saved.fileSavedAt ? new Date(saved.fileSavedAt) : null;
+      }
+    }
+    state.storageOk = true;
+  } catch (e) { state.storageOk = false; }
+}
+
+var saveTimer = null;
+function scheduleSave() {
+  if (patronMode) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 400);
+}
+/* keepClean = true only right after a calculator file was saved. */
+function saveNow(keepClean) {
+  if (patronMode) return;
+  if (keepClean !== true) state.fileDirty = true;
+  updateSaveNote();
+  try {
+    window.localStorage.setItem(storeKey, JSON.stringify({
+      stamp: embeddedStamp, savedAt: new Date().toISOString(), config: state.config,
+      fileDirty: state.fileDirty, fileSavedAt: state.fileSavedAt ? state.fileSavedAt.toISOString() : null
+    }));
+    state.storageOk = true;
+    state.lastSaved = new Date();
+  } catch (e) { state.storageOk = false; }
+  var el = $('saveStatus');
+  if (el) el.innerHTML = saveStatusHtml();
+}
+function updateSaveNote() {
+  var el = $('saveNote');
+  if (!el) return;
+  if (state.fileDirty) {
+    el.textContent = 'You have changes that are not in a saved file yet.';
+    el.className = 'save-note dirty';
+  } else if (state.fileSavedAt) {
+    el.textContent = 'Saved file is up to date (' + state.fileSavedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ').';
+    el.className = 'save-note';
+  } else {
+    el.textContent = 'Saves a file with all your numbers. Send that file to others.';
+    el.className = 'save-note';
+  }
+}
+function saveStatusHtml() {
+  if (state.storageOk === false) {
+    return '<div class="notice">This browser is not allowing the calculator to remember your work (private browsing, blocked storage, or a very large logo can cause this). Click <strong>Save my calculator</strong> before you close this page, or your numbers will be lost.</div>';
+  }
+  return '<p class="small muted">Your work saves automatically in this browser on this computer' +
+    (state.lastSaved ? '. Last saved ' + esc(state.lastSaved.toLocaleString()) : '') +
+    '. That copy stays on this computer only. To keep a copy you can send or open elsewhere, click <strong>Save my calculator</strong>.</p>';
+}
+
+function svc(id) {
+  for (var i = 0; i < state.config.services.length; i++) if (state.config.services[i].id === id) return state.config.services[i];
+  return null;
+}
+function catById(id) {
+  for (var i = 0; i < state.config.categories.length; i++) if (state.config.categories[i].id === id) return state.config.categories[i];
+  return null;
+}
+
+/* ---------------- Calculations ---------------- */
+function compute() {
+  var c = state.config, p = c.profile;
+  var cats = {}, catList = [], rows = [], byId = {}, total = 0;
+  var kindQty = { circulation: 0, digital: 0, programs: 0, technology: 0, other: 0 };
+  c.categories.forEach(function (k) { var o = { cat: k, total: 0, qty: 0 }; cats[k.id] = o; catList.push(o); });
+  var bad = [];
+  PROFILE_GROUPS.forEach(function (g) {
+    g.fields.forEach(function (f) { if (f.type !== 'text' && badVal(p[f.k])) bad.push(f.label); });
+  });
+  c.services.forEach(function (s) {
+    if (!s.enabled || !cats[s.cat]) return;
+    if (badVal(s.qty) || badVal(s.value)) bad.push(s.name);
+    var q = n0(s.qty), v = n0(s.value), t = q * v;
+    cats[s.cat].total += t; cats[s.cat].qty += q; total += t;
+    var kind = cats[s.cat].cat.kind || 'other';
+    kindQty[kind] = (kindQty[kind] || 0) + q;
+    var r = { s: s, q: q, v: v, t: t, cat: cats[s.cat].cat };
+    rows.push(r); byId[s.id] = r;
+  });
+  var volHours = n0(p.volunteerHours), volRate = n0(c.settings.volunteerRate), vol = volHours * volRate;
+  var V = total + (c.settings.includeVolunteers ? vol : 0);
+  return {
+    bad: bad, rows: rows, byId: byId, cats: cats, catList: catList, servicesTotal: total, V: V,
+    vol: vol, volHours: volHours, volRate: volRate, kindQty: kindQty,
+    E: num(p.operatingExpenditures), L: num(p.localRevenue), pop: num(p.population), hh: num(p.households),
+    B: num(p.registeredBorrowers), active: num(p.activeCardholders), newCards: num(p.newCards),
+    visits: num(p.annualVisits), web: num(p.websiteVisits), branches: num(p.branches), hours: num(p.annualHoursOpen),
+    fte: num(p.fteStaff), collection: num(p.collectionSize), progs: num(p.programsOffered),
+    income: num(p.medianIncome), poverty: num(p.povertyRate), noNet: num(p.noInternetPct), kids: num(p.children)
+  };
+}
+function q(m, id) { return m.byId[id] ? m.byId[id].q : 0; }
+
+/* ---------------- Branding ---------------- */
+function applyBranding() {
+  var L = state.config.library;
+  $('brandTitle').textContent = L.name || 'Library Value Calculator';
+  var sub = [L.parish, L.state].filter(Boolean).join(', ');
+  if (L.fiscalYear) sub += (sub ? ' | ' : '') + L.fiscalYear;
+  $('brandSub').textContent = sub;
+  $('brandEyebrow').textContent = patronMode ? 'What is your library worth to you?' : 'Library staff tool: value and return on investment';
+  var img = $('brandLogo');
+  if (L.logo) { img.src = L.logo; img.alt = (L.name || 'Library') + ' logo'; img.hidden = false; }
+  else { img.hidden = true; img.removeAttribute('src'); }
+  if (/^#[0-9a-f]{6}$/i.test(L.accent || '')) {
+    document.documentElement.style.setProperty('--accent', L.accent);
+    document.documentElement.style.setProperty('--accent-ink', contrastInk(L.accent));
+  }
+  var fv = $('footerValues'), nm = String(L.name || '').trim();
+  if (nm) { fv.textContent = 'Service values and figures were provided by ' + nm + '.'; fv.hidden = false; }
+  else { fv.textContent = ''; fv.hidden = true; }
+  document.title = (L.name ? L.name + ' | ' : '') + (patronMode ? 'Library Value Calculator' : 'Library Value and ROI Calculator');
+}
+function contrastInk(hex) {
+  var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+  var y = (r * 299 + g * 587 + b * 114) / 1000;
+  return y > 150 ? '#111111' : '#ffffff';
+}
+
+/* ---------------- Tabs ---------------- */
+var TABS = ['profile', 'usage', 'results', 'patron', 'customize', 'share'];
+function showTab(name) {
+  state.tab = name;
+  TABS.forEach(function (t) {
+    var btn = $('t-' + t), panel = $('tab-' + t);
+    var on = t === name;
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.tabIndex = on ? 0 : -1;
+    panel.classList.toggle('active', on);
+  });
+  render(name);
+  updateTotalBar();
+}
+function render(name) {
+  if (name === 'profile') renderProfile();
+  else if (name === 'usage') renderUsage();
+  else if (name === 'results') renderResults();
+  else if (name === 'patron') renderPatron();
+  else if (name === 'customize') renderCustomize();
+  else if (name === 'share') renderShare();
+}
+$('tablist').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-tab]');
+  if (b) { showTab(b.getAttribute('data-tab')); window.scrollTo(0, 0); }
+});
+$('tablist').addEventListener('keydown', function (e) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  var i = TABS.indexOf(state.tab);
+  i = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
+  showTab(TABS[i]);
+  $('t-' + TABS[i]).focus();
+});
+
+/* ---------------- Tab 1: Profile ---------------- */
+function fieldHtml(f) {
+  var src = f.t === 'library' ? state.config.library : state.config.profile;
+  var path = (f.t === 'library' ? 'library.' : 'profile.') + f.k;
+  var val = src[f.k] == null ? '' : src[f.k];
+  var id = 'pf-' + f.k;
+  var isNum = f.type !== 'text';
+  var mode = isNum ? ' inputmode="decimal" data-num="1"' + inv(val) : '';
+  var input;
+  if (f.type === 'money') {
+    input = '<div class="adorn"><span class="pre">$</span><input class="has-pre" type="text" id="' + id + '" data-path="' + path + '" value="' + esc(val) + '"' + mode + '></div>';
+  } else if (f.type === 'pct') {
+    input = '<div class="adorn"><input class="has-post" type="text" id="' + id + '" data-path="' + path + '" value="' + esc(val) + '"' + mode + '><span class="post">%</span></div>';
+  } else {
+    input = '<input type="text" id="' + id + '" data-path="' + path + '" value="' + esc(val) + '"' + mode + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + '>';
+  }
+  return '<div class="field' + (isNum && badVal(val) ? ' has-bad' : '') + '"><label for="' + id + '">' + esc(f.label) + '</label>' + input +
+    (isNum ? '<span class="err">Numbers only, for example 1250 or 18.4. This entry is being skipped.</span>' : '') +
+    (f.help ? '<span class="help">' + esc(f.help) + '</span>' : '') + '</div>';
+}
+function renderProfile() {
+  var h = '';
+  h += '<div class="card"><h2>How this calculator works</h2>' +
+    '<ol class="steps">' +
+    '<li><strong>Library profile.</strong> Enter your library name, service area, and finances. Operating expenditures are needed for the ROI figure.</li>' +
+    '<li><strong>Annual usage.</strong> Enter how many times each service was used during the year.</li>' +
+    '<li><strong>Results and story.</strong> See your return on investment, key statistics, charts, and a ready-to-use narrative.</li>' +
+    '</ol><p class="small muted" style="margin:10px 0 0">Before you start, review the dollar value of each service on the <button class="link-btn" data-go="customize">Customize values</button> tab. The starting values are examples, and many are placeholders that should be replaced with local prices.</p></div>';
+  PROFILE_GROUPS.forEach(function (g) {
+    h += '<div class="card"><h3>' + esc(g.title) + '</h3>' + (g.note ? '<p class="lead small">' + esc(g.note) + '</p>' : '') +
+      '<div class="grid">' + g.fields.map(fieldHtml).join('') + '</div></div>';
+  });
+  h += '<div class="btn-row no-print"><button class="btn" data-go="usage">Next: enter annual usage</button></div>';
+  $('tab-profile').innerHTML = h;
+}
+
+/* ---------------- Tab 2: Usage ---------------- */
+function renderUsage() {
+  var c = state.config, m = compute();
+  var h = '<div class="card"><h2>Annual usage</h2><p class="lead">Enter how many times each service was used during ' +
+    esc(c.library.fiscalYear || 'the year') + '. Leave a line blank if you do not offer the service or do not count it. ' +
+    'Count each use once. For example, items checked out on the bookmobile belong under materials borrowed, so the bookmobile line should count visitors, not items.</p>' +
+    '<p class="small muted" style="margin:0">To change a dollar value or hide a service, use the <button class="link-btn" data-go="customize">Customize values</button> tab.</p></div>';
+  c.categories.forEach(function (cat) {
+    var list = c.services.filter(function (s) { return s.cat === cat.id && s.enabled; });
+    if (!list.length) return;
+    h += '<details class="cat" data-catdet="' + esc(cat.id) + '"' + (state.closed[cat.id] ? '' : ' open') + '><summary><span class="t">' + esc(cat.name) +
+      '</span><span class="sub" id="ct-' + esc(cat.id) + '">' + money(m.cats[cat.id].total) + '</span></summary><div class="inner"><div class="tbl-wrap"><table class="tbl">' +
+      '<thead><tr><th>Service</th><th class="num col-each">Value each</th><th class="num">Annual quantity</th><th class="num">Value</th></tr></thead><tbody>';
+    list.forEach(function (s) {
+      var t = n0(s.qty) * n0(s.value);
+      h += '<tr><td>' + esc(s.name) + '<span class="unit"><span class="each-m">' + money2(n0(s.value)) + ' </span>per ' + esc(s.unit) + '</span></td>' +
+        '<td class="num col-each">' + money2(n0(s.value)) + '</td>' +
+        '<td class="num"><input type="text" class="qty" inputmode="decimal" data-num="1" data-qty="' + esc(s.id) + '" value="' + esc(s.qty) + '"' + inv(s.qty) + ' aria-label="Annual quantity: ' + esc(s.name) + '"></td>' +
+        '<td class="num" id="lt-' + esc(s.id) + '">' + money(t) + '</td></tr>';
+    });
+    h += '</tbody></table></div></div></details>';
+  });
+  h += '<div class="btn-row no-print" style="margin-top:16px"><button class="btn" data-go="results">Next: see results</button></div>';
+  $('tab-usage').innerHTML = h;
+}
+
+/* ---------------- Tab 3: Results ---------------- */
+function statCards(m) {
+  var c = state.config, out = [];
+  function add(v, l) { out.push('<div class="stat"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>'); }
+  if (pos(m.E)) {
+    add(money(m.V - m.E), 'Net value after expenditures');
+    add(dec1((m.V - m.E) / m.E * 100) + '%', 'Return on investment (net value divided by expenditures)');
+  }
+  if (pos(m.L)) add(money2(m.V / m.L), 'Returned for each local tax dollar');
+  if (pos(m.pop)) add(money2(m.V / m.pop), 'Value per resident');
+  if (pos(m.pop) && pos(m.E)) add(money2(m.E / m.pop), 'Cost per resident');
+  if (pos(m.hh)) add(money(m.V / m.hh), 'Value per household');
+  if (pos(m.B) && pos(m.pop)) add(pct(m.B / m.pop), 'Residents with a library card');
+  if (pos(m.B)) add(money(m.V / m.B), 'Value per registered cardholder');
+  if (pos(m.active)) add(money(m.V / m.active), 'Value per active cardholder');
+  if (pos(m.visits)) add(int(m.visits), 'Library visits');
+  if (pos(m.visits) && pos(m.pop)) add(dec1(m.visits / m.pop), 'Visits per resident');
+  if (pos(m.visits)) add(money2(m.V / m.visits), 'Value per visit');
+  var circ = m.kindQty.circulation + m.kindQty.digital;
+  if (circ > 0) add(int(circ), 'Items borrowed, physical and digital');
+  if (circ > 0 && pos(m.pop)) add(dec1(circ / m.pop), 'Items borrowed per resident');
+  if (m.kindQty.digital > 0 && circ > 0) add(pct(m.kindQty.digital / circ), 'Share of borrowing that was digital');
+  if (m.kindQty.programs > 0) add(int(m.kindQty.programs), 'Program attendance');
+  if (pos(m.hours)) add(money(m.V / m.hours), 'Value per public service hour');
+  if (pos(m.fte)) add(money(m.V / m.fte), 'Value delivered per staff FTE');
+  if (m.volHours > 0) add(money(m.vol), 'Volunteer time contributed (' + pl(m.volHours, 'hour', 'hours') + ')');
+  if (pos(m.web)) add(int(m.web), 'Website visits');
+  return out.join('');
+}
+
+function buildStory(m) {
+  var c = state.config, L = c.library, P = [];
+  var lib = L.name || 'the library';
+  var place = L.parish ? 'the people of ' + L.parish : 'its community';
+  var yr = L.fiscalYear ? 'In ' + L.fiscalYear + ', ' : 'Last year, ';
+  P.push(yr + lib + ' provided an estimated ' + money(m.V) + ' in services to ' + place + '.');
+
+  if (pos(m.E)) {
+    var s = 'Operating expenditures were ' + money(m.E) + '. For every $1 invested, residents received an estimated ' + money2(m.V / m.E) + ' in library services';
+    s += (m.V > m.E ? ', a net value of ' + money(m.V - m.E) + '.' : '.');
+    if (pos(m.L)) s += ' Measured against local tax support alone (' + money(m.L) + '), each local dollar returned ' + money2(m.V / m.L) + '.';
+    P.push(s);
+  }
+
+  var r = [];
+  var holders = pos(m.B) ? pl(m.B, 'person holds a library card', 'people hold library cards') : '';
+  if (pos(m.B) && pos(m.pop)) r.push(holders + ', ' + pct(m.B / m.pop) + ' of the ' + pl(m.pop, 'resident', 'residents') + ' in the service area.');
+  else if (pos(m.B)) r.push(holders + '.');
+  if (pos(m.newCards)) r.push(pl(m.newCards, 'new card was', 'new cards were') + ' issued this year.');
+  if (pos(m.visits)) {
+    var v = 'The library recorded ' + pl(m.visits, 'visit', 'visits');
+    if (pos(m.branches)) v += ' across ' + pl(m.branches, 'location', 'locations');
+    if (pos(m.pop)) v += ', about ' + dec1(m.visits / m.pop) + ' visits per resident';
+    r.push(v + '.');
+  }
+  if (r.length) P.push(r.join(' '));
+
+  if (pos(m.pop) && pos(m.E)) {
+    var pc = 'Library service cost about ' + money2(m.E / m.pop) + ' per resident and returned about ' + money2(m.V / m.pop) + ' in value per resident.';
+    if (pos(m.hh)) pc += ' For the average household, that is about ' + money(m.V / m.hh) + ' in services a year.';
+    if (pos(m.hh) && pos(m.income)) pc += ' That equals ' + pct((m.V / m.hh) / m.income) + ' of the median household income of ' + money(m.income) + '.';
+    P.push(pc);
+  } else if (pos(m.hh)) {
+    P.push('For the average household, the library provided about ' + money(m.V / m.hh) + ' in services a year.');
+  }
+
+  var circ = m.kindQty.circulation + m.kindQty.digital;
+  var top = m.rows.filter(function (x) { return x.t > 0; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 3);
+  var cs = '';
+  if (circ > 0) {
+    cs = 'Residents borrowed ' + pl(circ, 'item', 'items');
+    if (m.kindQty.digital > 0) cs += ', including ' + pl(m.kindQty.digital, 'digital checkout', 'digital checkouts') + ' (' + pct(m.kindQty.digital / circ) + ')';
+    cs += '.';
+  }
+  if (top.length) {
+    cs += (cs ? ' ' : '') + (top.length === 1 ? 'The highest-value service was ' : 'The highest-value services were ') + listJoin(top.map(function (x) { return x.s.name + ' (' + money(x.t) + ')'; })) + '.';
+  }
+  if (cs) P.push(cs);
+
+  var tech = [];
+  function times(n) { return Math.round(n) === 1 ? 'once' : int(n) + ' times'; }
+  if (q(m, 'computer') > 0) tech.push('used library computers for ' + pl(q(m, 'computer'), 'hour', 'hours'));
+  if (q(m, 'wifi') > 0) tech.push('connected to library Wi-Fi ' + times(q(m, 'wifi')));
+  if (q(m, 'hotspot') > 0) tech.push('borrowed Wi-Fi hotspots ' + times(q(m, 'hotspot')));
+  if (q(m, 'tech_help') > 0) tech.push('received one-on-one technology help ' + times(q(m, 'tech_help')));
+  if (tech.length) {
+    var ts = (pos(m.noNet) ? 'In a service area where ' + dec1(m.noNet) + '% of households do not have home internet, residents ' : 'Residents ') + listJoin(tech) + '.';
+    P.push(ts);
+  }
+
+  if (m.kindQty.programs > 0) {
+    var ps = pl(m.kindQty.programs, 'person attended', 'people attended') + ' library programs';
+    if (pos(m.progs)) ps += ' across ' + pl(m.progs, 'program', 'programs');
+    if (q(m, 'prog_child') > 0) ps += ', including ' + int(q(m, 'prog_child')) + " at children's programs and storytimes";
+    ps += '.';
+    if (q(m, 'summer') > 0) ps += ' ' + pl(q(m, 'summer'), 'person took', 'people took') + ' part in summer reading.';
+    P.push(ps);
+  }
+
+  var work = [];
+  if (q(m, 'job_help') > 0) work.push(pl(q(m, 'job_help'), 'job search and resume session', 'job search and resume sessions'));
+  if (q(m, 'tax_help') > 0) work.push(pl(q(m, 'tax_help'), 'tax return', 'tax returns') + ' prepared with library help');
+  if (q(m, 'literacy') + q(m, 'hiset') > 0) work.push(pl(q(m, 'literacy') + q(m, 'hiset'), 'hour', 'hours') + ' of literacy, ESL, and high school equivalency support');
+  if (work.length) P.push('Workforce and community services included ' + listJoin(work) + '.');
+
+  if (pos(m.poverty)) P.push('About ' + dec1(m.poverty) + '% of residents live below the poverty level. For these households, the library offers access to resources they might otherwise have to buy.');
+
+  if (m.volHours > 0 && m.volRate > 0) {
+    P.push('Volunteers contributed ' + pl(m.volHours, 'hour', 'hours') + ', worth an estimated ' + money(m.vol) + ' at ' + money2(m.volRate) + ' per hour. ' +
+      (c.settings.includeVolunteers ? 'This amount is included in the total value above.' : 'This amount is not included in the total value above.'));
+  }
+  return P;
+}
+
+function talkingPoints(m) {
+  var c = state.config, pts = [];
+  pts.push('Estimated value of library services: ' + money(m.V) + (c.library.fiscalYear ? ' (' + c.library.fiscalYear + ')' : '') + '.');
+  if (pos(m.E)) pts.push('Every $1 invested returns ' + money2(m.V / m.E) + ' in services.');
+  if (pos(m.L)) pts.push('Every local tax dollar returns ' + money2(m.V / m.L) + '.');
+  if (pos(m.pop) && pos(m.E)) pts.push('Cost per resident: ' + money2(m.E / m.pop) + '. Value per resident: ' + money2(m.V / m.pop) + '.');
+  if (pos(m.B) && pos(m.pop)) pts.push(pct(m.B / m.pop) + ' of residents hold a library card.');
+  if (pos(m.visits)) pts.push(pl(m.visits, 'visit', 'visits') + ' to the library.');
+  var circ = m.kindQty.circulation + m.kindQty.digital;
+  if (circ > 0) pts.push(pl(circ, 'item', 'items') + ' borrowed.');
+  if (m.kindQty.programs > 0) pts.push(pl(m.kindQty.programs, 'person attended', 'people attended') + ' programs.');
+  return pts;
+}
+
+function donutHtml(m) {
+  var segs = m.catList.filter(function (x) { return x.total > 0; });
+  var tot = segs.reduce(function (a, b) { return a + b.total; }, 0);
+  if (!tot) return '<p class="muted">No values entered yet.</p>';
+  var off = 25, svg = '<svg viewBox="0 0 42 42" class="donut" role="img" aria-label="Share of total value by category">' +
+    '<circle cx="21" cy="21" r="15.915" fill="none" stroke="#e6eaf0" stroke-width="7"></circle>';
+  var legend = '<ul class="legend">';
+  segs.forEach(function (x, i) {
+    var p = x.total / tot * 100, col = PALETTE[i % PALETTE.length];
+    svg += '<circle cx="21" cy="21" r="15.915" fill="none" stroke="' + col + '" stroke-width="7" stroke-dasharray="' + p.toFixed(3) + ' ' + (100 - p).toFixed(3) + '" stroke-dashoffset="' + off.toFixed(3) + '"></circle>';
+    off -= p;
+    legend += '<li><i style="background:' + col + '"></i>' + esc(x.cat.name) + '<span class="amt">' + dec1(p) + '%</span></li>';
+  });
+  return svg + '</svg>' + legend + '</ul>';
+}
+
+function barsHtml(m) {
+  var top = m.rows.filter(function (x) { return x.t > 0; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 10);
+  if (!top.length) return '<p class="muted">No values entered yet.</p>';
+  var max = top[0].t;
+  return top.map(function (x) {
+    return '<div class="bar-row"><span>' + esc(x.s.name) + '</span><div class="bar"><span style="width:' + Math.max(1, x.t / max * 100).toFixed(1) + '%"></span></div><span class="amt">' + money(x.t) + '</span></div>';
+  }).join('');
+}
+
+function renderResults() {
+  var c = state.config, m = compute(), h = '';
+  if (m.servicesTotal === 0) {
+    h += '<div class="notice no-print">No usage numbers yet. Enter annual counts on the <button class="link-btn" data-go="usage">Annual usage</button> tab to see results.</div>';
+  }
+  if (m.bad.length) {
+    h += '<div class="notice no-print">These entries are not numbers or are negative, so they were left out of the results: <strong>' +
+      esc(m.bad.slice(0, 8).join('; ')) + (m.bad.length > 8 ? '; and ' + (m.bad.length - 8) + ' more' : '') +
+      '</strong>. They are outlined in red where you entered them.</div>';
+  }
+  if (!pos(m.E)) {
+    h += '<div class="notice no-print">Add <strong>total operating expenditures</strong> on the <button class="link-btn" data-go="profile">Library profile</button> tab to calculate return on investment.</div>';
+  }
+  h += '<div class="card"><div class="hero">' +
+    '<div class="big"><div class="v">' + money(m.V) + '</div><div class="l">Estimated value of library services' + (c.library.fiscalYear ? ', ' + esc(c.library.fiscalYear) : '') + '</div></div>' +
+    (pos(m.E) ? '<div class="big"><div class="v">' + money2(m.V / m.E) + '</div><div class="l">Returned for every $1 invested (operating expenditures of ' + money(m.E) + ')</div></div>' : '') +
+    '</div></div>';
+
+  var cards = statCards(m);
+  if (cards) h += '<div class="card"><h3>Key statistics</h3><div class="stats">' + cards + '</div></div>';
+
+  if (m.V > 0) h += imagesCardHtml(m);
+
+  var story = buildStory(m), pts = talkingPoints(m);
+  h += '<div class="card story"><h3>The story</h3>' + story.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+    '<div class="btn-row no-print"><button class="btn secondary small" data-act="copy-story">Copy story</button></div></div>';
+  h += '<div class="card"><h3>Talking points</h3><ul class="points">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
+    '<div class="btn-row no-print"><button class="btn secondary small" data-act="copy-points">Copy talking points</button></div></div>';
+
+  h += '<div class="card"><h3>Where the value comes from</h3><div class="chart-grid"><div>' + donutHtml(m) + '</div><div><h3 class="small muted" style="text-transform:uppercase;letter-spacing:.04em">Top services by value</h3>' + barsHtml(m) + '</div></div></div>';
+
+  h += '<div class="card"><h3>Value by category</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th class="num">Uses</th><th class="num">Value</th><th class="num">Share</th></tr></thead><tbody>';
+  m.catList.forEach(function (x) {
+    if (!x.qty && !x.total) return;
+    h += '<tr><td>' + esc(x.cat.name) + '</td><td class="num">' + int(x.qty) + '</td><td class="num">' + money(x.total) + '</td><td class="num">' + (m.servicesTotal ? pct(x.total / m.servicesTotal) : '') + '</td></tr>';
+  });
+  if (c.settings.includeVolunteers && m.vol > 0) h += '<tr><td>Volunteer time</td><td class="num">' + int(m.volHours) + ' hrs</td><td class="num">' + money(m.vol) + '</td><td class="num"></td></tr>';
+  h += '</tbody><tfoot><tr><td>Total</td><td></td><td class="num">' + money(m.V) + '</td><td></td></tr></tfoot></table></div></div>';
+
+  var used = m.rows.filter(function (x) { return x.q > 0; });
+  h += '<details class="cat" id="detailTable"><summary><span class="t">Detail: every service counted (' + used.length + ')</span></summary><div class="inner"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Service</th><th class="num">Quantity</th><th class="num">Value each</th><th class="num">Total</th><th>Basis for value</th></tr></thead><tbody>' +
+    used.map(function (x) {
+      return '<tr><td>' + esc(x.s.name) + '<span class="unit">' + esc(x.cat.name) + ', per ' + esc(x.s.unit) + '</span></td><td class="num">' + dec1(x.q) + '</td><td class="num">' + money2(x.v) + '</td><td class="num">' + money(x.t) + '</td><td class="small">' + esc(x.s.basis) + '</td></tr>';
+    }).join('') + '</tbody></table></div></div></details>';
+
+  h += '<div class="card small"><h3>About these numbers</h3><p>' + esc(c.settings.disclaimer) + '</p>' +
+    '<p class="muted">Return per $1 = total estimated value divided by total operating expenditures. Return on investment = (total value minus expenditures) divided by expenditures.' +
+    (m.volHours > 0 ? ' Volunteer time is valued at ' + money2(m.volRate) + ' per hour (' + esc(c.settings.volunteerSource) + ').' : '') + '</p>' +
+    (c.library.preparedBy ? '<p class="muted">Prepared by ' + esc(c.library.preparedBy) + '.</p>' : '') +
+    (c.library.website ? '<p class="muted">' + esc(c.library.website) + '</p>' : '') + '</div>';
+
+  h += '<div class="btn-row no-print"><button class="btn" data-act="print-results">Print or save as PDF</button><button class="btn secondary" data-act="export-csv">Download data for Excel (CSV)</button></div>';
+  $('tab-results').innerHTML = h;
+}
+
+/* ---------------- Patron calculator ---------------- */
+function renderPatron() {
+  var c = state.config, h = '';
+  if (!patronMode) {
+    h += '<div class="notice info no-print"><strong>Preview of your patron page.</strong> This is what residents will see on your website. Anything typed here is only for testing and is not saved. ' +
+      'Your library staff tool stays private and is never part of the patron page.' +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn secondary small" data-go="customize">Change what appears</button>' +
+      '<button class="btn small" data-go="share" data-scroll="publishCard">How to publish this page</button></div></div>';
+  }
+  h += '<div class="card"><h2>What is your library worth to you?</h2><p class="lead">' + esc(c.settings.patronIntro) + '</p></div>';
+  c.categories.forEach(function (cat) {
+    var list = c.services.filter(function (s) { return s.cat === cat.id && s.enabled && s.patron; });
+    if (!list.length) return;
+    h += '<details class="cat" open><summary><span class="t">' + esc(cat.name) + '</span></summary><div class="inner"><div class="tbl-wrap"><table class="tbl">' +
+      '<thead><tr><th>Service</th><th class="num col-each">Value each</th><th class="num">Uses per month</th><th class="num">Value per month</th></tr></thead><tbody>';
+    list.forEach(function (s) {
+      var qv = state.patronQty[s.id] || '';
+      h += '<tr><td>' + esc(s.name) + '<span class="unit"><span class="each-m">' + money2(n0(s.value)) + ' </span>per ' + esc(s.unit) + '</span></td><td class="num col-each">' + money2(n0(s.value)) + '</td>' +
+        '<td class="num"><input type="text" class="qty" inputmode="decimal" data-num="1" data-pq="' + esc(s.id) + '" value="' + esc(qv) + '"' + inv(qv) + ' aria-label="Uses per month: ' + esc(s.name) + '"></td>' +
+        '<td class="num" id="pt-' + esc(s.id) + '">' + money(n0(qv) * n0(s.value)) + '</td></tr>';
+    });
+    h += '</tbody></table></div></div></details>';
+  });
+  h += '<div class="card" id="patronResult"></div>';
+  h += '<div class="btn-row no-print"><button class="btn" data-act="print-patron">Print my results</button><button class="btn secondary" data-act="clear-patron">Start over</button></div>';
+  $('tab-patron').innerHTML = h;
+  updatePatronResult();
+}
+function patronTotals() {
+  var month = 0;
+  state.config.services.forEach(function (s) {
+    if (s.enabled && s.patron && catById(s.cat)) month += n0(state.patronQty[s.id]) * n0(s.value);
+  });
+  return { month: month, year: month * 12 };
+}
+function updatePatronResult() {
+  var el = $('patronResult');
+  if (!el) return;
+  var t = patronTotals(), c = state.config, m = compute();
+  var h = '<div class="patron-result"><div class="stat"><div class="v">' + money(t.month) + '</div><div class="l">Your estimated value each month</div></div>' +
+    '<div class="stat"><div class="v">' + money(t.year) + '</div><div class="l">Your estimated value each year</div></div></div>';
+  if (t.year > 0) {
+    h += '<p>Using ' + esc(c.library.name || 'the library') + ' saves you an estimated <strong>' + money(t.year) + '</strong> a year compared with buying or renting the same things yourself.</p>';
+    if (pos(m.E) && pos(m.hh)) h += '<p class="muted">For comparison, the library\'s operating cost works out to about ' + money2(m.E / m.hh) + ' per household per year' + (c.library.parish ? ' in ' + esc(c.library.parish) : '') + '.</p>';
+    else if (pos(m.E) && pos(m.pop)) h += '<p class="muted">For comparison, the library\'s operating cost works out to about ' + money2(m.E / m.pop) + ' per resident per year' + (c.library.parish ? ' in ' + esc(c.library.parish) : '') + '.</p>';
+  } else {
+    h += '<p class="muted">Enter your monthly use above to see your results.</p>';
+  }
+  h += '<p class="small muted">Values are estimates set by the library. Nothing you enter here is saved or sent anywhere.</p>';
+  el.innerHTML = h;
+}
+
+/* ---------------- Customize ---------------- */
+function renderCustomize() {
+  var c = state.config, L = c.library, S = c.settings, h = '';
+  h += '<div class="card"><h2>Customize values</h2><p class="lead">Set the dollar value your library assigns to each service, rename or hide services, and add your own. ' +
+    'Values marked as placeholders have no verified source and should be replaced with local prices before you publish results. Record where each value came from in the <em>Basis</em> column so others can check it.</p>' +
+    '<div class="notice info small">Values from the Maine State Library list (updated November 2019) reflect retail prices at that time. Prices change, so confirm them against current local prices.</div></div>';
+
+  h += '<div class="card"><h3>Branding</h3><div class="grid">' +
+    '<div class="field"><label>Logo</label><div class="btn-row">' + (L.logo ? '<img src="' + esc(L.logo) + '" alt="Current logo" style="max-height:44px;max-width:120px;border:1px solid var(--line);border-radius:4px;padding:2px">' : '') +
+    '<button class="btn secondary small" data-act="logo-pick">' + (L.logo ? 'Replace logo' : 'Upload logo') + '</button>' + (L.logo ? '<button class="btn danger small" data-act="logo-remove">Remove</button>' : '') +
+    '</div><span class="help">PNG or JPG. The image is stored inside the calculator file. Keep it under 200 KB.</span></div>' +
+    '<div class="field"><label for="accent">Main color</label><input type="color" id="accent" data-path="library.accent" value="' + esc(L.accent || '#1d4e89') + '"><span class="help">Used for the header, buttons, and charts. Choose a dark color so text stays readable.</span></div>' +
+    '</div></div>';
+
+  h += '<div class="card"><h3>Settings</h3><div class="grid">' +
+    '<div class="field"><label for="vr">Value of one volunteer hour</label><div class="adorn"><span class="pre">$</span><input class="has-pre" type="text" inputmode="decimal" id="vr" data-path="settings.volunteerRate" value="' + esc(S.volunteerRate) + '"></div><span class="help">Default is the Louisiana rate. Independent Sector publishes a rate for each state every April.</span></div>' +
+    '<div class="field"><label for="vs">Source of volunteer rate</label><input type="text" id="vs" data-path="settings.volunteerSource" value="' + esc(S.volunteerSource) + '"></div>' +
+    '<div class="field"><label class="check"><input type="checkbox" data-path="settings.includeVolunteers"' + (S.includeVolunteers ? ' checked' : '') + '><span>Include volunteer time in the total value<span class="help">Off by default. Volunteer time is a contribution to the library, not a service to residents, so many libraries report it separately.</span></span></label></div>' +
+    '</div><div class="grid" style="margin-top:14px">' +
+    '<div class="field"><label for="pi">Patron calculator introduction</label><textarea id="pi" data-path="settings.patronIntro">' + esc(S.patronIntro) + '</textarea></div>' +
+    '<div class="field"><label for="dc">Note printed with results</label><textarea id="dc" data-path="settings.disclaimer">' + esc(S.disclaimer) + '</textarea></div>' +
+    '</div></div>';
+
+  h += '<div class="card"><h3>Adjust all values at once</h3><p class="lead small">Useful for inflation updates. Enter a percent (use a minus sign to lower values) and apply. Values are rounded to the cent.</p>' +
+    '<div class="btn-row"><div class="adorn field" style="width:140px"><input class="has-post" type="text" inputmode="decimal" id="bulkPct" aria-label="Percent change" placeholder="3"><span class="post">%</span></div>' +
+    '<button class="btn secondary" data-act="bulk">Apply to all values</button></div></div>';
+
+  c.categories.forEach(function (cat, ci) {
+    var list = c.services.filter(function (s) { return s.cat === cat.id; });
+    h += '<details class="cat" open><summary><span class="t">' + esc(cat.name) + '</span><span class="sub small">' + list.length + ' services</span></summary><div class="inner">' +
+      '<div class="grid" style="margin-bottom:12px"><div class="field"><label for="cn-' + esc(cat.id) + '">Category name</label><input type="text" id="cn-' + esc(cat.id) + '" data-catf="name" data-cat="' + esc(cat.id) + '" value="' + esc(cat.name) + '"></div>' +
+      '<div class="field"><label for="ck-' + esc(cat.id) + '">Counts toward</label><select id="ck-' + esc(cat.id) + '" data-catf="kind" data-cat="' + esc(cat.id) + '">' +
+      KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (cat.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') +
+      '</select><span class="help">Used for statistics such as items borrowed and program attendance.</span></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl edit"><thead><tr><th title="Include this service">On</th><th>Service</th><th>Unit</th><th>Value ($)</th><th title="Show in patron calculator">Patron</th><th>Basis for value</th><th></th></tr></thead><tbody>';
+    list.forEach(function (s, i) {
+      h += '<tr class="' + (s.enabled ? '' : 'off') + '">' +
+        '<td><input type="checkbox" data-sc="enabled" data-id="' + esc(s.id) + '"' + (s.enabled ? ' checked' : '') + ' aria-label="Include ' + esc(s.name) + '"></td>' +
+        '<td class="w-name"><input type="text" data-sf="name" data-id="' + esc(s.id) + '" value="' + esc(s.name) + '" aria-label="Service name"></td>' +
+        '<td class="w-unit"><input type="text" data-sf="unit" data-id="' + esc(s.id) + '" value="' + esc(s.unit) + '" aria-label="Unit for ' + esc(s.name) + '"></td>' +
+        '<td class="w-val"><input type="text" inputmode="decimal" data-num="1" data-sf="value" data-id="' + esc(s.id) + '" value="' + esc(s.value) + '"' + inv(s.value) + ' aria-label="Value per unit for ' + esc(s.name) + '"></td>' +
+        '<td><input type="checkbox" data-sc="patron" data-id="' + esc(s.id) + '"' + (s.patron ? ' checked' : '') + ' aria-label="Show ' + esc(s.name) + ' in patron calculator"></td>' +
+        '<td class="w-basis"><input type="text" data-sf="basis" data-id="' + esc(s.id) + '" value="' + esc(s.basis) + '" aria-label="Basis for value of ' + esc(s.name) + '"></td>' +
+        '<td class="nowrap"><button class="icon-btn" data-act="up" data-id="' + esc(s.id) + '" title="Move up" aria-label="Move ' + esc(s.name) + ' up"' + (i === 0 ? ' disabled' : '') + '>&#8593;</button> ' +
+        '<button class="icon-btn" data-act="down" data-id="' + esc(s.id) + '" title="Move down" aria-label="Move ' + esc(s.name) + ' down"' + (i === list.length - 1 ? ' disabled' : '') + '>&#8595;</button> ' +
+        '<button class="icon-btn del" data-act="del" data-id="' + esc(s.id) + '" title="Remove" aria-label="Remove ' + esc(s.name) + '">&#10005;</button></td></tr>';
+    });
+    h += '</tbody></table></div><div class="btn-row" style="margin-top:10px"><button class="btn secondary small" data-act="addsvc" data-cat="' + esc(cat.id) + '">Add a service to this category</button>' +
+      '<button class="btn danger small" data-act="delcat" data-cat="' + esc(cat.id) + '">Remove category</button></div></div></details>';
+  });
+  h += '<div class="btn-row"><button class="btn" data-act="addcat">Add a category</button></div>';
+  $('tab-customize').innerHTML = h;
+}
+
+/* ---------------- Save and share ---------------- */
+function renderShare() {
+  var c = state.config, h = '';
+  h += '<div class="card"><h2>Save and share</h2><div id="saveStatus">' + saveStatusHtml() + '</div></div>';
+
+  h += '<div class="card"><h3>Save and send your calculator</h3>' +
+    '<ol class="steps-big">' +
+    '<li>Click <strong>Save my calculator</strong> (here or in the dark bar at the bottom of the screen).</li>' +
+    '<li>Your browser saves a new file, usually in your <strong>Downloads</strong> folder. Its name includes your library name and today\'s date.</li>' +
+    '<li>Email that file or put it on a shared drive. Whoever opens it sees everything you entered. There is nothing to import.</li>' +
+    '</ol>' +
+    '<p class="small muted">Important: the file you have open now does not change as you type, so sending it would send an empty calculator. Send the saved file. Save again after more changes.</p>' +
+    '<div class="btn-row"><button class="btn" data-act="dl-staff">Save my calculator</button></div></div>';
+
+  h += '<div class="card" id="publishCard"><h3>Publish the patron page on your website</h3>' +
+    '<p class="lead small">The patron page is a separate, public calculator. Residents enter how often they use the library each month and see what they save. It never shows your staff tool.</p>' +
+    '<ol class="steps-big">' +
+    '<li><strong>Name and branding.</strong> Enter your library name and parish on the <button class="link-btn" data-go="profile">Library profile</button> tab. Add your logo and color under Branding on the <button class="link-btn" data-go="customize">Customize values</button> tab.</li>' +
+    '<li><strong>Values.</strong> On <button class="link-btn" data-go="customize">Customize values</button>, set the dollar value of each service to what you believe is right for your parish. Replace every placeholder.</li>' +
+    '<li><strong>Services shown.</strong> In the <em>Patron</em> column on the same tab, check the services residents should see. Uncheck ones they cannot count for themselves, such as school visits. Ten to twenty is a good number.</li>' +
+    '<li><strong>Introduction.</strong> Edit the patron introduction under Settings on the same tab.</li>' +
+    '<li><strong>Check it.</strong> Open the <button class="link-btn" data-go="patron">Preview patron page</button> tab and try it as a resident would.</li>' +
+    '<li><strong>Download.</strong> Click <strong>Download patron page</strong> below. The file is named <code>' + esc(slug(c.library.name)) + '-patron-calculator.html</code>.</li>' +
+    '<li><strong>Upload.</strong> Give the file to whoever updates your website, or upload it yourself, and link to it from your site. The readme file explains how.</li>' +
+    '<li><strong>Updating later.</strong> Make your changes here, download the patron page again, and replace the old file on your website. Keep the same file name so existing links keep working.</li>' +
+    '</ol>' +
+    '<div class="includes small"><strong>What the patron page contains:</strong> your library name, parish, logo, colors, introduction, and the services and values you chose. ' +
+    'It also contains three numbers for its cost comparison line: population, households, and operating expenditures. ' +
+    'It does <strong>not</strong> contain your annual usage numbers or any other profile details.</div>' +
+    '<div class="btn-row"><button class="btn" data-act="dl-patron">Download patron page</button><button class="btn secondary" data-go="patron">Preview it first</button></div></div>';
+
+  h += '<div class="card"><h3>Reports and images</h3><div class="btn-row"><button class="btn" data-act="print-results">Print results or save as PDF</button><button class="btn secondary" data-act="export-csv">Download data for Excel (CSV)</button>' +
+    '<button class="btn secondary" data-go="results">Images for slides and social media</button></div></div>';
+
+  h += '<div class="card"><h3>Practice and reset</h3><p class="lead small">Example numbers fill every tab with a made-up library so staff can see how the calculator works. They replace your current profile and usage numbers.</p>' +
+    '<div class="btn-row"><button class="btn secondary" data-act="sample">Fill with example numbers</button><button class="btn secondary" data-act="clear-usage">Clear usage numbers</button><button class="btn danger" data-act="reset-all">Reset everything</button></div></div>';
+
+  h += '<details class="card adv" style="padding:0"><summary>Advanced: settings files</summary><div class="inner">' +
+    '<p class="lead small">Most people never need this. A settings file (.json) holds your values, services, profile, and usage numbers without the calculator itself. ' +
+    'It is useful as a backup, or to bring your values into a newer version of the calculator.</p>' +
+    '<div class="btn-row"><button class="btn secondary" data-act="export-json">Export settings file</button><button class="btn secondary" data-act="import-json">Import settings file</button></div></div></details>';
+  $('tab-share').innerHTML = h;
+}
+
+/* ---------------- Bottom bar ---------------- */
+function updateTotalBar() {
+  var el = $('totalbarInner');
+  if (state.tab === 'patron') {
+    var t = patronTotals();
+    el.innerHTML = '<span><span class="lbl">Your value per month</span><b>' + money(t.month) + '</b></span><span><span class="lbl">Per year</span><b>' + money(t.year) + '</b></span>';
+    return;
+  }
+  var m = compute();
+  el.innerHTML = '<span><span class="lbl">Estimated annual value</span><b>' + money(m.V) + '</b></span>' +
+    (pos(m.E) ? '<span><span class="lbl">Return per $1 invested</span><b>' + money2(m.V / m.E) + '</b></span>' : '<span class="hint">Add operating expenditures on the Library profile tab to see return per $1.</span>');
+}
+
+/* ---------------- Events ---------------- */
+function changed() { scheduleSave(); updateTotalBar(); }
+
+function handleInput(e) {
+  var t = e.target, d = t.dataset;
+  if (d && d.num) {
+    var isBad = badVal(t.value);
+    if (isBad) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid');
+    var fld = t.closest('.field'); if (fld) fld.classList.toggle('has-bad', isBad);
+  }
+  if (d.path) {
+    var parts = d.path.split('.');
+    state.config[parts[0]][parts[1]] = t.type === 'checkbox' ? t.checked : t.value;
+    if (parts[0] === 'library') applyBranding();
+    changed();
+  } else if (d.qty) {
+    var s = svc(d.qty);
+    if (!s) return;
+    s.qty = t.value;
+    var m = compute();
+    var lt = $('lt-' + s.id); if (lt) lt.textContent = money(n0(s.qty) * n0(s.value));
+    var ct = $('ct-' + s.cat); if (ct && m.cats[s.cat]) ct.textContent = money(m.cats[s.cat].total);
+    changed();
+  } else if (d.pq) {
+    var ps = svc(d.pq);
+    if (!ps) return;
+    state.patronQty[ps.id] = t.value;
+    var pt = $('pt-' + ps.id); if (pt) pt.textContent = money(n0(t.value) * n0(ps.value));
+    updatePatronResult(); updateTotalBar();
+  } else if (d.sf) {
+    var s2 = svc(d.id);
+    if (s2) { s2[d.sf] = t.value; changed(); }
+  } else if (d.sc) {
+    var s3 = svc(d.id);
+    if (s3) { s3[d.sc] = t.checked; var tr = t.closest('tr'); if (d.sc === 'enabled' && tr) tr.classList.toggle('off', !t.checked); changed(); }
+  } else if (d.catf) {
+    var cat = catById(d.cat);
+    if (cat) { cat[d.catf] = t.value; changed(); }
+  }
+}
+$('main').addEventListener('input', handleInput);
+$('main').addEventListener('change', handleInput);
+
+$('main').addEventListener('toggle', function (e) {
+  var det = e.target;
+  if (det.dataset && det.dataset.catdet) state.closed[det.dataset.catdet] = !det.open;
+}, true);
+
+document.addEventListener('click', function (e) {
+  if (!e.target.closest) return;
+  var go = e.target.closest('[data-go]');
+  if (go) {
+    showTab(go.getAttribute('data-go'));
+    var target = go.getAttribute('data-scroll') && $(go.getAttribute('data-scroll'));
+    if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+    return;
+  }
+  var b = e.target.closest('[data-act]');
+  if (!b) return;
+  var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), c = state.config;
+  switch (act) {
+    case 'up': case 'down': moveService(id, act === 'up' ? -1 : 1); break;
+    case 'del': {
+      var s = svc(id);
+      if (s && confirm('Remove "' + s.name + '"? Any usage numbers entered for it will also be removed.')) {
+        c.services = c.services.filter(function (x) { return x.id !== id; });
+        renderCustomize(); changed();
+      }
+      break;
+    }
+    case 'addsvc': {
+      var ns = { id: newId(), cat: b.getAttribute('data-cat'), name: 'New service', unit: 'use', value: 0, basis: 'Set by library', patron: true, enabled: true, qty: '' };
+      c.services.push(ns); renderCustomize(); changed();
+      var inp = document.querySelector('[data-sf="name"][data-id="' + ns.id + '"]');
+      if (inp) { inp.focus(); inp.select(); }
+      break;
+    }
+    case 'delcat': {
+      var cat = catById(b.getAttribute('data-cat'));
+      var n = cat ? c.services.filter(function (x) { return x.cat === cat.id; }).length : 0;
+      if (cat && confirm('Remove the category "' + cat.name + '"' + (n ? ' and its ' + n + ' services' : '') + '? This cannot be undone.')) {
+        c.categories = c.categories.filter(function (x) { return x.id !== cat.id; });
+        c.services = c.services.filter(function (x) { return x.cat !== cat.id; });
+        renderCustomize(); changed();
+      }
+      break;
+    }
+    case 'addcat': {
+      var nc = { id: newId(), name: 'New category', kind: 'other' };
+      c.categories.push(nc); renderCustomize(); changed();
+      var ci = $('cn-' + nc.id); if (ci) { ci.focus(); ci.select(); }
+      break;
+    }
+    case 'bulk': {
+      var p = num($('bulkPct').value);
+      if (!isFinite(p) || p === 0) { toast('Enter a percent first, for example 3 or -2.'); break; }
+      if (confirm('Change every service value by ' + p + '%?')) {
+        c.services.forEach(function (x) { var v = num(x.value); if (isFinite(v)) x.value = Math.round(v * (1 + p / 100) * 100) / 100; });
+        renderCustomize(); changed(); toast('All values changed by ' + p + '%.');
+      }
+      break;
+    }
+    case 'logo-pick': $('logoFile').click(); break;
+    case 'logo-remove': c.library.logo = ''; applyBranding(); renderCustomize(); changed(); break;
+    case 'copy-story': copyText(buildStory(compute()).join('\n\n'), 'Story copied.'); break;
+    case 'copy-points': copyText(talkingPoints(compute()).map(function (p) { return '- ' + p; }).join('\n'), 'Talking points copied.'); break;
+    case 'print-results': printSection('results'); break;
+    case 'print-patron': printSection('patron'); break;
+    case 'clear-patron': state.patronQty = {}; renderPatron(); updateTotalBar(); break;
+    case 'export-csv': exportCsv(); break;
+    case 'img': downloadImage(b.getAttribute('data-img')); break;
+    case 'export-json': exportJson(); break;
+    case 'import-json': $('importFile').click(); break;
+    case 'dl-staff': downloadCopy(false); break;
+    case 'dl-patron': downloadCopy(true); break;
+    case 'sample': if (confirm('Replace your profile and usage numbers with example numbers?')) loadSample(); break;
+    case 'clear-usage':
+      if (confirm('Clear all annual usage numbers? Values, services, and profile stay as they are.')) {
+        c.services.forEach(function (x) { x.qty = ''; }); changed(); toast('Usage numbers cleared.');
+      }
+      break;
+    case 'reset-all':
+      if (confirm('Reset everything to the settings this file started with? Your values, profile, and usage numbers will be erased. Export your settings first if you want a backup.')) {
+        state.config = normalize(embedded); applyBranding(); saveNow(); renderShare(); updateTotalBar(); toast('Calculator reset.');
+      }
+      break;
+  }
+});
+
+function moveService(id, dir) {
+  var list = state.config.services, i = -1;
+  for (var k = 0; k < list.length; k++) if (list[k].id === id) i = k;
+  if (i < 0) return;
+  var cat = list[i].cat, j = i + dir;
+  while (j >= 0 && j < list.length && list[j].cat !== cat) j += dir;
+  if (j < 0 || j >= list.length) return;
+  var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+  renderCustomize(); changed();
+  var btn = document.querySelector('[data-act="' + (dir < 0 ? 'up' : 'down') + '"][data-id="' + id + '"]');
+  if (btn && !btn.disabled) btn.focus();
+}
+
+$('logoFile').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { toast('Please choose an image file.'); return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    state.config.library.logo = reader.result;
+    applyBranding(); renderCustomize(); changed();
+    toast(f.size > 200000 ? 'Logo added. It is large, so the calculator file will be bigger.' : 'Logo added.');
+  };
+  reader.readAsDataURL(f);
+  this.value = '';
+});
+
+$('importFile').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var o = JSON.parse(reader.result);
+      if (!o || !Array.isArray(o.services)) throw new Error('missing services');
+      if (!confirm('Replace everything in this calculator with the imported settings?')) return;
+      state.config = normalize(o);
+      applyBranding(); saveNow(); renderShare(); updateTotalBar();
+      toast('Settings imported.');
+    } catch (err) { toast('That file is not a calculator settings file.'); }
+  };
+  reader.readAsText(f);
+  this.value = '';
+});
+
+/* ---------------- Output ---------------- */
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 3200);
+}
+function copyText(text, okMsg) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    toast(ok ? okMsg : 'Copy did not work in this browser. Select the text and copy it by hand.');
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+  } else fallback();
+}
+function download(filename, content, mime, msg) {
+  try {
+    var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast(msg || ('Downloading ' + filename + '. Look in your Downloads folder.'));
+  } catch (e) {
+    toast('This browser blocked the download. Open the calculator file directly and try again.');
+  }
+}
+function printSection(which) {
+  if (which === 'results') {
+    if (state.tab !== 'results') showTab('results');
+    var d = $('detailTable'); if (d) d.open = true;
+  }
+  document.body.classList.add('print-' + which);
+  var done = function () { document.body.classList.remove('print-' + which); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 2000);
+}
+function csvCell(v) {
+  var s = String(v == null ? '' : v);
+  /* Stop spreadsheet programs from running text that looks like a formula. */
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s)) s = "'" + s;
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCsv() {
+  var c = state.config, m = compute(), rows = [];
+  rows.push(['Library', c.library.name]);
+  rows.push(['Service area', [c.library.parish, c.library.state].filter(Boolean).join(', ')]);
+  rows.push(['Year', c.library.fiscalYear]);
+  rows.push([]);
+  rows.push(['Category', 'Service', 'Unit', 'Value per unit', 'Annual quantity', 'Total value', 'Basis for value']);
+  m.rows.forEach(function (x) { rows.push([x.cat.name, x.s.name, x.s.unit, x.v.toFixed(2), x.q, x.t.toFixed(2), x.s.basis]); });
+  rows.push([]);
+  rows.push(['Summary', 'Value']);
+  rows.push(['Total value of services', m.servicesTotal.toFixed(2)]);
+  if (m.volHours > 0) rows.push(['Volunteer time value' + (c.settings.includeVolunteers ? ' (included in total)' : ' (not included in total)'), m.vol.toFixed(2)]);
+  rows.push(['Total estimated value', m.V.toFixed(2)]);
+  if (pos(m.E)) { rows.push(['Operating expenditures', m.E.toFixed(2)]); rows.push(['Return per $1 invested', (m.V / m.E).toFixed(2)]); rows.push(['Return on investment (%)', ((m.V - m.E) / m.E * 100).toFixed(1)]); }
+  if (pos(m.L)) rows.push(['Return per local tax dollar', (m.V / m.L).toFixed(2)]);
+  if (pos(m.pop)) rows.push(['Value per resident', (m.V / m.pop).toFixed(2)]);
+  if (pos(m.pop) && pos(m.E)) rows.push(['Cost per resident', (m.E / m.pop).toFixed(2)]);
+  rows.push([]);
+  rows.push(['Profile item', 'Value']);
+  PROFILE_GROUPS.forEach(function (g) {
+    g.fields.forEach(function (f) {
+      if (f.t === 'library') return;
+      var v = c.profile[f.k];
+      if (v !== undefined && v !== '') rows.push([f.label, v]);
+    });
+  });
+  var csv = '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  download(slug(c.library.name) + '-library-value.csv', csv, 'text/csv;charset=utf-8');
+}
+function exportJson() {
+  var c = state.config;
+  download(slug(c.library.name) + '-roi-settings.json', JSON.stringify(c, null, 2), 'application/json');
+}
+function buildHtml(cfg) {
+  var json = JSON.stringify(cfg).replace(/</g, '\\u003c');
+  var re = /(<script id="embedded-config" type="application\/json">)[\s\S]*?(<\/script>)/;
+  if (!re.test(PRISTINE)) throw new Error('config block not found');
+  return PRISTINE.replace(re, function (all, open, close) { return open + json + close; });
+}
+function todayStamp() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function downloadCopy(patron) {
+  var cfg = clone(state.config);
+  cfg.stamp = new Date().toISOString();
+  cfg.settings.patronOnly = !!patron;
+  if (patron) {
+    /* The public page gets only what it needs. */
+    cfg.services.forEach(function (s) { s.qty = ''; });
+    var keep = {};
+    ['population', 'households', 'operatingExpenditures'].forEach(function (k) { if (cfg.profile[k] != null && cfg.profile[k] !== '') keep[k] = cfg.profile[k]; });
+    cfg.profile = keep;
+    cfg.library.preparedBy = '';
+  }
+  var name = slug(cfg.library.name) + (patron ? '-patron-calculator.html' : '-value-calculator-' + todayStamp() + '.html');
+  try {
+    var html = buildHtml(cfg);
+    download(name, html, 'text/html;charset=utf-8', patron
+      ? 'Patron page saved as ' + name + ' in your Downloads folder. Upload this file to your website.'
+      : 'Saved as ' + name + ' in your Downloads folder. Send this file to share your numbers.');
+    if (!patron) { state.fileDirty = false; state.fileSavedAt = new Date(); saveNow(true); }
+  } catch (e) { toast('Could not build the file: ' + e.message); }
+}
+
+/* ---------------- Images for slides and social media ----------------
+   Drawn on a canvas in the browser, so no server or internet is needed. */
+var IMG_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+var INK = '#1c2430', MUTED = '#556170', LINE = '#d9dee5', TRACK = '#eef2f7';
+
+var IMAGES = [
+  ['headline', 'Total value', 'Wide image, 1600 x 900'],
+  ['roi', 'Return for every $1', 'Wide image, 1600 x 900'],
+  ['categories', 'Value by category', 'Bar chart, 1600 x 900'],
+  ['top', 'Top 10 services', 'Bar chart, 1600 x 900'],
+  ['summary-square', 'Summary card, square', 'For social media, 1080 x 1080'],
+  ['summary-wide', 'Summary card, wide', 'For slides, 1920 x 1080']
+];
+
+function imagesCardHtml(m) {
+  var list = IMAGES.filter(function (x) { return x[0] !== 'roi' || pos(m.E); });
+  return '<div class="card no-print"><h3>Images for slides, reports, and social media</h3>' +
+    '<p class="lead small">Each button downloads a picture (PNG) of your results, ready to drop into a slide, newsletter, or post. Images use your library name, year, logo, and main color.</p>' +
+    '<div class="img-grid">' + list.map(function (x) {
+      return '<button class="btn secondary" data-act="img" data-img="' + x[0] + '">' + esc(x[1]) + '<small>' + esc(x[2]) + '</small></button>';
+    }).join('') + '</div></div>';
+}
+
+function loadLogo() {
+  return new Promise(function (resolve) {
+    var src = state.config.library.logo;
+    if (!src) return resolve(null);
+    var img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = function () { resolve(null); };
+    img.src = src;
+  });
+}
+function fitFont(x, text, px, weight, maxW) {
+  x.font = cfont(px, weight);
+  var w = x.measureText(text).width;
+  if (w > maxW) x.font = cfont(px * maxW / w, weight);
+}
+function cfont(px, weight) { return (weight || 400) + ' ' + Math.round(px) + 'px ' + IMG_FONT; }
+function fitText(x, text, maxW) {
+  text = String(text);
+  if (x.measureText(text).width <= maxW) return text;
+  while (text.length > 1 && x.measureText(text + '\u2026').width > maxW) text = text.slice(0, -1);
+  return text + '\u2026';
+}
+function wrapLines(x, text, maxW, maxLines) {
+  var words = String(text).split(/\s+/), lines = [], cur = '';
+  words.forEach(function (w) {
+    var t = cur ? cur + ' ' + w : w;
+    if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+  });
+  if (cur) lines.push(cur);
+  if (maxLines && lines.length > maxLines) {
+    lines = lines.slice(0, maxLines);
+    lines[maxLines - 1] = fitText(x, lines[maxLines - 1] + '\u2026', maxW);
+  }
+  return lines;
+}
+function drawLines(x, lines, left, top, lineH) {
+  lines.forEach(function (l, i) { x.fillText(l, left, top + i * lineH); });
+  return top + lines.length * lineH;
+}
+function roundRectPath(x, rx, ry, w, h, r) {
+  r = Math.min(r, h / 2, w / 2);
+  x.beginPath();
+  x.moveTo(rx, ry);
+  x.lineTo(rx + w - r, ry);
+  x.arcTo(rx + w, ry, rx + w, ry + r, r);
+  x.lineTo(rx + w, ry + h - r);
+  x.arcTo(rx + w, ry + h, rx + w - r, ry + h, r);
+  x.lineTo(rx, ry + h);
+  x.closePath();
+}
+function accentColor() {
+  var a = state.config.library.accent;
+  return /^#[0-9a-f]{6}$/i.test(a || '') ? a : '#1d4e89';
+}
+
+/* Header band with library name, place, year, and logo. Returns the y where content can start. */
+function drawFrame(x, W, H, logo, title) {
+  var c = state.config, L = c.library, acc = accentColor(), ink = contrastInk(acc);
+  var u = W === H ? W / 1200 : W / 1600, band = Math.round(150 * u), pad = Math.round(64 * u);
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = acc; x.fillRect(0, 0, W, band);
+  var textRight = W - pad;
+  if (logo) {
+    var lh = band - Math.round(44 * u), lw = Math.min(logo.width * lh / logo.height, 300 * u);
+    lh = logo.height * lw / logo.width;
+    var bx = W - pad - lw, by = (band - lh) / 2;
+    x.fillStyle = '#ffffff'; roundRectFull(x, bx - 8 * u, by - 8 * u, lw + 16 * u, lh + 16 * u, 8 * u); x.fill();
+    x.drawImage(logo, bx, by, lw, lh);
+    textRight = bx - 32 * u;
+  }
+  x.fillStyle = ink; x.textBaseline = 'alphabetic';
+  x.font = cfont(46 * u, 700);
+  x.fillText(fitText(x, L.name || 'Our Library', textRight - pad), pad, band * 0.48);
+  var sub = [L.parish, L.state].filter(Boolean).join(', ');
+  if (L.fiscalYear) sub += (sub ? '  |  ' : '') + L.fiscalYear;
+  x.font = cfont(28 * u, 400); x.globalAlpha = 0.9;
+  if (sub) x.fillText(fitText(x, sub, textRight - pad), pad, band * 0.8);
+  x.globalAlpha = 1;
+  /* Footer note */
+  x.fillStyle = LINE; x.fillRect(pad, H - 84 * u, W - pad * 2, Math.max(1, u));
+  x.fillStyle = MUTED; x.font = cfont(22 * u, 400);
+  var note = 'Estimates of what residents would have paid for the same services.';
+  var siteW = 0;
+  if (L.website) {
+    x.font = cfont(22 * u, 400); siteW = Math.min(x.measureText(L.website).width, 420 * u);
+    x.textAlign = 'right'; x.fillText(fitText(x, L.website, 420 * u), W - pad, H - 42 * u); x.textAlign = 'left';
+  }
+  var noteW = W - pad * 2 - (siteW ? siteW + 40 * u : 0);
+  fitFont(x, note, 22 * u, 400, noteW);
+  x.fillText(fitText(x, note, noteW), pad, H - 42 * u);
+  /* Chart title */
+  var y = band + 82 * u;
+  if (title) { x.fillStyle = INK; x.font = cfont(44 * u, 700); x.fillText(fitText(x, title, W - pad * 2), pad, y); y += 30 * u; }
+  return { top: y, pad: pad, u: u, bottom: H - 120 * u };
+}
+function roundRectFull(x, rx, ry, w, h, r) {
+  x.beginPath();
+  x.moveTo(rx + r, ry); x.arcTo(rx + w, ry, rx + w, ry + h, r); x.arcTo(rx + w, ry + h, rx, ry + h, r);
+  x.arcTo(rx, ry + h, rx, ry, r); x.arcTo(rx, ry, rx + w, ry, r); x.closePath();
+}
+
+/* Horizontal bar chart: one series, so one color and no legend. Values sit at the bar tips. */
+function drawBars(x, f, W, items, showPct, total) {
+  var u = f.u, pad = f.pad, labelW = 500 * u, valueW = (showPct ? 400 : 260) * u;
+  var areaTop = f.top + 30 * u, areaH = f.bottom - areaTop;
+  var n = items.length, slot = areaH / Math.max(n, 1), bh = Math.min(30 * u, slot * 0.55);
+  var max = items.reduce(function (a, b) { return Math.max(a, b.v); }, 0) || 1;
+  var x0 = pad + labelW, barMax = W - pad - valueW - x0;
+  items.forEach(function (it, i) {
+    var cy = areaTop + slot * i + slot / 2;
+    x.fillStyle = INK; x.font = cfont(Math.min(28 * u, slot * 0.5), 400); x.textBaseline = 'middle';
+    x.fillText(fitText(x, it.label, labelW - 24 * u), pad, cy);
+    x.fillStyle = TRACK; x.fillRect(x0, cy - bh / 2, barMax, bh);
+    var bw = Math.max(4 * u, it.v / max * barMax);
+    x.fillStyle = accentColor(); roundRectPath(x, x0, cy - bh / 2, bw, bh, 4 * u); x.fill();
+    var fs = Math.min(28 * u, slot * 0.5), vx = x0 + barMax + 20 * u;
+    x.fillStyle = INK; x.font = cfont(fs, 700);
+    x.fillText(money(it.v), vx, cy);
+    if (showPct && total) {
+      var vw = x.measureText(money(it.v)).width;
+      x.fillStyle = MUTED; x.font = cfont(fs, 400);
+      x.fillText(pct(it.v / total), vx + vw + 16 * u, cy);
+    }
+  });
+  x.textBaseline = 'alphabetic';
+}
+
+function drawImage(kind, logo) {
+  var m = compute(), c = state.config, L = c.library;
+  var W = 1600, H = 900;
+  if (kind === 'summary-square') { W = 1080; H = 1080; }
+  if (kind === 'summary-wide') { W = 1920; H = 1080; }
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var x = cv.getContext('2d');
+  var yearPhrase = L.fiscalYear ? 'in ' + L.fiscalYear : 'last year';
+
+  if (kind === 'headline') {
+    var f = drawFrame(x, W, H, logo, '');
+    var u = f.u, y = f.top + 220 * u;
+    x.fillStyle = INK; fitFont(x, money(m.V), 190 * u, 800, W - f.pad * 2); x.fillText(money(m.V), f.pad, y);
+    x.font = cfont(50 * u, 600); y += 90 * u;
+    x.fillText('Estimated value of library services ' + yearPhrase, f.pad, y);
+    x.fillStyle = MUTED; x.font = cfont(34 * u, 400); y += 70 * u;
+    var who = L.parish ? 'Provided to the people of ' + L.parish + '.' : 'Provided to our community.';
+    if (pos(m.E)) who += ' Operating expenditures were ' + money(m.E) + '.';
+    drawLines(x, wrapLines(x, who, W - f.pad * 2, 2), f.pad, y, 48 * u);
+  }
+  else if (kind === 'roi') {
+    var f2 = drawFrame(x, W, H, logo, ''), u2 = f2.u, y2 = f2.top + 220 * u2, left = f2.pad;
+    x.fillStyle = INK; x.font = cfont(200 * u2, 800);
+    x.fillText('$1', left, y2);
+    var w1 = x.measureText('$1').width;
+    /* Arrow */
+    var ax = left + w1 + 50 * u2, ay = y2 - 70 * u2, aw = 170 * u2;
+    x.strokeStyle = accentColor(); x.lineWidth = 14 * u2; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(ax, ay); x.lineTo(ax + aw, ay); x.moveTo(ax + aw - 50 * u2, ay - 50 * u2); x.lineTo(ax + aw, ay); x.lineTo(ax + aw - 50 * u2, ay + 50 * u2); x.stroke();
+    x.fillStyle = INK; x.fillText(money2(m.V / m.E), ax + aw + 50 * u2, y2);
+    x.font = cfont(46 * u2, 600); y2 += 100 * u2;
+    y2 = drawLines(x, wrapLines(x, 'For every $1 invested, residents received an estimated ' + money2(m.V / m.E) + ' in library services ' + yearPhrase + '.', W - f2.pad * 2, 2), left, y2, 60 * u2);
+    x.fillStyle = MUTED; x.font = cfont(32 * u2, 400); y2 += 20 * u2;
+    x.fillText('Total estimated value ' + money(m.V) + '  |  Operating expenditures ' + money(m.E), left, y2);
+  }
+  else if (kind === 'categories') {
+    var f3 = drawFrame(x, W, H, logo, 'Where the value comes from');
+    var items = m.catList.filter(function (k) { return k.total > 0; }).map(function (k) { return { label: k.cat.name, v: k.total }; })
+      .sort(function (a, b) { return b.v - a.v; }).slice(0, 12);
+    drawBars(x, f3, W, items, true, m.servicesTotal);
+  }
+  else if (kind === 'top') {
+    var f4 = drawFrame(x, W, H, logo, 'Top ' + Math.min(10, m.rows.filter(function (r) { return r.t > 0; }).length) + ' services by estimated value');
+    var top = m.rows.filter(function (r) { return r.t > 0; }).sort(function (a, b) { return b.t - a.t; }).slice(0, 10)
+      .map(function (r) { return { label: r.s.name, v: r.t }; });
+    drawBars(x, f4, W, top, false, 0);
+  }
+  else {
+    var sq = kind === 'summary-square';
+    var f5 = drawFrame(x, W, H, logo, ''), u5 = f5.u, pad5 = f5.pad, y5 = f5.top + (sq ? 160 : 110) * u5;
+    x.fillStyle = INK; fitFont(x, money(m.V), (sq ? 190 : 150) * u5, 800, W - pad5 * 2);
+    x.fillText(money(m.V), pad5, y5);
+    x.font = cfont((sq ? 46 : 40) * u5, 600); y5 += (sq ? 80 : 66) * u5;
+    x.fillText('in library services ' + yearPhrase, pad5, y5);
+    if (pos(m.E)) {
+      x.fillStyle = MUTED; x.font = cfont((sq ? 40 : 34) * u5, 400); y5 += (sq ? 66 : 56) * u5;
+      x.fillText(money2(m.V / m.E) + ' returned for every $1 invested', pad5, y5);
+    }
+    var tiles = summaryTiles(m).slice(0, 4);
+    if (tiles.length) {
+      var cols = sq ? 2 : Math.min(4, tiles.length), rows = Math.ceil(tiles.length / cols), gap = 28 * u5;
+      var tTop = y5 + 70 * u5, tH = sq ? Math.min(230 * u5, (f5.bottom - tTop - gap * (rows - 1)) / rows) : 190 * u5;
+      var tW = (W - pad5 * 2 - gap * (cols - 1)) / cols;
+      tiles.forEach(function (t, i) {
+        var cx = pad5 + (i % cols) * (tW + gap), cy = tTop + Math.floor(i / cols) * (tH + gap);
+        x.fillStyle = '#f6f8fb'; roundRectFull(x, cx, cy, tW, tH, 14 * u5); x.fill();
+        x.fillStyle = accentColor(); x.fillRect(cx, cy + 14 * u5, 8 * u5, tH - 28 * u5);
+        x.fillStyle = INK; fitFont(x, t.v, (sq ? 64 : 60) * u5, 800, tW - 60 * u5);
+        x.fillText(t.v, cx + 36 * u5, cy + tH * 0.5);
+        x.fillStyle = MUTED; x.font = cfont((sq ? 28 : 26) * u5, 400);
+        drawLines(x, wrapLines(x, t.l, tW - 60 * u5, 2), cx + 36 * u5, cy + tH * 0.5 + 44 * u5, 34 * u5);
+      });
+    }
+  }
+  return cv;
+}
+
+function summaryTiles(m) {
+  var t = [];
+  if (pos(m.pop)) t.push({ v: money2(m.V / m.pop), l: 'Value per resident' });
+  if (pos(m.B) && pos(m.pop)) t.push({ v: pct(m.B / m.pop), l: 'Residents with a library card' });
+  if (pos(m.visits)) t.push({ v: int(m.visits), l: 'Library visits' });
+  var circ = m.kindQty.circulation + m.kindQty.digital;
+  if (circ > 0) t.push({ v: int(circ), l: 'Items borrowed, physical and digital' });
+  if (m.kindQty.programs > 0) t.push({ v: int(m.kindQty.programs), l: 'Program attendance' });
+  if (pos(m.B) && !pos(m.pop)) t.push({ v: int(m.B), l: 'Registered cardholders' });
+  return t;
+}
+
+function downloadImage(kind) {
+  var m = compute();
+  if (!(m.V > 0)) { toast('Enter usage numbers first.'); return; }
+  if (kind === 'roi' && !pos(m.E)) { toast('Add operating expenditures on the Library profile tab first.'); return; }
+  loadLogo().then(function (logo) {
+    var cv;
+    try { cv = drawImage(kind, logo); } catch (e) { toast('Could not draw the image: ' + e.message); return; }
+    var name = slug(state.config.library.name) + '-' + kind + '.png';
+    var done = function (blob) {
+      if (!blob) { toast('This browser could not create the image.'); return; }
+      download(name, blob, 'image/png', 'Image saved as ' + name + ' in your Downloads folder.');
+    };
+    if (cv.toBlob) cv.toBlob(done, 'image/png');
+    else {
+      var bin = atob(cv.toDataURL('image/png').split(',')[1]), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      done(new Blob([arr], { type: 'image/png' }));
+    }
+  });
+}
+
+/* ---------------- Example data (fictional) ---------------- */
+function loadSample() {
+  var c = state.config;
+  Object.assign(c.library, { name: c.library.name || 'Example Parish Library', parish: c.library.parish || 'Example Parish', fiscalYear: c.library.fiscalYear || 'FY 2026' });
+  c.profile = {
+    population: '48500', households: '18200', children: '11900', medianIncome: '56000', povertyRate: '18.4', noInternetPct: '17',
+    registeredBorrowers: '26400', activeCardholders: '14800', newCards: '2350', annualVisits: '212000', websiteVisits: '96000',
+    branches: '5', annualHoursOpen: '12480', fteStaff: '38', collectionSize: '168000', programsOffered: '1420', volunteerHours: '2100',
+    operatingExpenditures: '3150000', localRevenue: '2890000', stateFederalRevenue: '95000', otherRevenue: '64000'
+  };
+  var sample = {
+    adult_hc: 61000, adult_pb: 38000, ya: 14500, child: 72000, large_print: 9800, audio_cd: 4100, magazine: 3900, dvd: 41000, music_cd: 1200, video_game: 2600, ill: 640,
+    ebook: 33000, eaudio: 29500, emag: 6100, stream_video: 8800, stream_music: 2200, ecomics: 1500,
+    hotspot: 1150, laptop: 420, passes: 380, tools: 210, instruments: 0, seeds: 2600,
+    reference: 26000, research_appt: 310, database: 18200, genealogy: 900, inlib_books: 22000, inlib_mags: 5200, newspaper: 6800,
+    computer: 41000, wifi: 118000, print_pages: 156000, fax: 4100, scan: 6200, tech_help: 1750, maker: 640, elearning: 2300, tutoring: 1900,
+    prog_child: 21500, prog_teen: 3100, prog_adult: 7900, classes: 860, summer: 3400, cultural: 1650, virtual: 4300, exhibits: 2500,
+    meeting: 3600, study: 4800, job_help: 980, tax_help: 210, notary: 640, proctor: 120, literacy: 1450, hiset: 520,
+    homebound: 1150, bookmobile: 9300, school: 6200, outreach_events: 7400
+  };
+  c.services.forEach(function (s) { s.qty = sample.hasOwnProperty(s.id) ? String(sample[s.id]) : ''; });
+  applyBranding(); saveNow(); updateTotalBar();
+  toast('Example numbers loaded. These are made up, for practice only.');
+}
+
+/* ---------------- Start ---------------- */
+if (patronMode) {
+  document.body.classList.add('patron-only');
+  state.tab = 'patron';
+}
+applyBranding();
+updateSaveNote();
+showTab(patronMode ? 'patron' : 'profile');
+})();
+</script>
+</body>
+</html>
